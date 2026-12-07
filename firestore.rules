@@ -9,6 +9,7 @@ service cloud.firestore {
       allow read, create, update: if signedInAs(userId);
       allow delete: if false;
 
+      // The classic app stores one planner document at users/{uid}/planner/main.
       match /{collectionName}/{documentId} {
         allow read, create, update, delete: if signedInAs(userId);
       }

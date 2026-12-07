@@ -1,163 +1,374 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f2ed">
-  <meta name="description" content="Moonlight 個人行事曆">
-  <title>Moonlight｜個人行事曆</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f3ef">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="My Calendar">
+  <title>My Calendar｜個人行事曆</title>
+  <!-- APP_VERSION: 5.0.0 | Restored classic layout + Firebase project migration + sync fixes -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <style>
+    :root{--bg:#f5f3ef;--paper:#fffefa;--ink:#292b2b;--muted:#858783;--line:#e9e6df;--blue:#dfe8f6;--blue-ink:#526b91;--green:#e3eee4;--green-ink:#55765a;--pink:#f2e5ec;--pink-ink:#92677e;--sand:#f4ead8;--sand-ink:#947446;--accent:#667c9f;--shadow:0 8px 30px rgba(55,52,44,.06)}
+    :root[data-theme="blue"]{--bg:#eef3f8;--paper:#fbfdff;--line:#dce5ef;--blue:#dce9f7;--blue-ink:#4d6d91;--accent:#587da8}
+    :root[data-theme="pink"]{--bg:#f7f0f3;--paper:#fffafd;--line:#eddee5;--blue:#f3e3eb;--blue-ink:#92677e;--accent:#a87591}
+    :root[data-theme="green"]{--bg:#eff4ef;--paper:#fcfffc;--line:#dfe9df;--blue:#e1eee2;--blue-ink:#55765a;--accent:#668a6c}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+    button,input,textarea,select{font:inherit} button{cursor:pointer}
+    .app{max-width:760px;margin:auto;min-height:100vh}
+    header{padding:calc(22px + env(safe-area-inset-top)) 20px 14px;display:flex;justify-content:space-between;align-items:center}
+    .eyebrow{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700}.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:.2px;margin-top:3px}
+    .today-pill{border:1px solid var(--line);background:var(--paper);border-radius:30px;padding:9px 12px;color:var(--muted);font-size:12px}
+    main{padding:4px 16px 24px}.page{display:none;animation:fade .2s ease}.page.active{display:block}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .greeting{padding:14px 5px 20px}.greeting h1{font-size:25px;font-weight:600;margin:5px 0}.greeting p{color:var(--muted);font-size:13px;margin:0}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 3px 11px}.section-head h2{font-size:16px;margin:0;font-weight:650}.subtle{color:var(--muted);font-size:12px}
+    .hero{background:#e8edf4;border-radius:22px;padding:18px 19px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;text-align:left;width:100%;border:0;color:inherit}.hero:active{transform:scale(.99)}
+    .hero .date-big{font-size:32px;font-weight:650;letter-spacing:-1px}.hero .month{font-size:12px;color:#65748a}.hero .hero-note{font-size:12px;color:#65748a;margin-top:7px}.hero-icon{width:54px;height:54px;border-radius:18px;background:#f7f8fa;display:grid;place-items:center;font-size:25px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:13px}.stat strong{font-size:21px;display:block}.stat span{font-size:11px;color:var(--muted)}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:10px;box-shadow:0 3px 14px rgba(55,52,44,.025)}
+    .item{display:flex;align-items:flex-start;gap:11px}.dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}.item-main{flex:1;min-width:0}.item-title{font-size:14px;font-weight:600}.item-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}.empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+    .tag{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;background:var(--blue);color:var(--blue-ink);margin-right:5px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px}.toolbar h2{font-size:21px;margin:0}.btn{border:0;border-radius:12px;padding:10px 13px;background:#e8edf4;color:#4e6487;font-size:12px;font-weight:650}.btn.dark{background:#333b48;color:white}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}.btn.small{padding:7px 10px}
+    .date-strip{display:flex;gap:7px;overflow-x:auto;padding:5px 1px 12px;scrollbar-width:none}.date-strip::-webkit-scrollbar{display:none}.date-chip{min-width:48px;border:1px solid var(--line);background:var(--paper);border-radius:15px;padding:9px 5px;text-align:center;color:var(--muted);font-size:10px}.date-chip b{display:block;font-size:15px;color:var(--ink);margin-top:5px}.date-chip.selected{background:#dfe8f6;border-color:#dfe8f6;color:#526b91}.date-chip.selected b{color:#405b83}
+    .field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fffefa;color:var(--ink);outline:none}.field textarea{min-height:76px;resize:vertical}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form-grid .field{margin:5px 0}
+    .modal-backdrop{position:fixed;inset:0;background:#20242b66;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.modal-backdrop.show{display:flex}.modal{background:var(--paper);width:min(100%,560px);max-height:88vh;overflow:auto;border-radius:24px;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 15px 60px #0002}.modal h3{margin:0 0 14px;font-size:19px}.modal-actions{display:flex;gap:8px;margin-top:17px}.modal-actions button{flex:1}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fffefaed;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}.nav-inner{width:min(100%,650px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav-btn{border:0;background:transparent;color:#92938f;padding:6px 2px;border-radius:13px;font-size:10px}.nav-btn .ico{font-size:19px;display:block;margin-bottom:3px}.nav-btn.active{background:#edf1f6;color:#526b91;font-weight:700}
+    .week-switch{display:flex;align-items:center;gap:10px}.week-switch strong{font-size:13px;min-width:112px;text-align:center}.week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}.week-day{border:1px solid var(--line);background:var(--paper);border-radius:12px;text-align:center;padding:8px 2px;font-size:10px;color:var(--muted)}.week-day b{display:block;color:var(--ink);font-size:13px;margin-top:5px}.week-day.chosen{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+    .lesson{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center}.lesson-time{font-size:11px;color:var(--muted)}.lesson-name{font-size:13px;font-weight:650}.lesson-note{font-size:11px;color:var(--muted);margin-top:4px}.progress{height:5px;background:#eeece6;border-radius:9px;margin-top:8px;overflow:hidden}.progress i{height:100%;display:block;background:#9db79e;border-radius:9px}
+    .appointment-time{font-size:12px;font-weight:700;color:var(--pink-ink);min-width:55px}
+    .hint{background:#f1f0eb;border-radius:13px;padding:12px;color:#777970;font-size:11px;line-height:1.6;margin:12px 0}
+    .header-actions{display:flex;align-items:center;gap:7px}.login-btn{border:1px solid var(--line);background:var(--paper);border-radius:30px;padding:7px 11px;color:var(--blue-ink);font-size:11px;font-weight:650;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:7px}.account-avatar{width:25px;height:25px;border-radius:50%;object-fit:cover;background:var(--blue);display:inline-grid;place-items:center;font-size:11px;flex:none}.avatar-preview{width:76px;height:76px;border-radius:50%;object-fit:cover;background:var(--blue);display:grid;place-items:center;color:var(--blue-ink);font-size:25px;font-weight:700;border:2px solid var(--line)}.profile-row{display:flex;align-items:center;gap:14px;padding:4px 0 12px}.profile-row .subtle{line-height:1.6}
+    .month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.month-weekday{text-align:center;font-size:10px;color:var(--muted);padding:7px 0}.month-day{min-height:48px;border:1px solid transparent;border-radius:12px;background:#faf9f5;color:var(--ink);position:relative;font-size:12px}.month-day.muted{opacity:.3}.month-day.today{border-color:#9eafc8}.month-day.picked{background:var(--blue);color:var(--blue-ink);font-weight:700}.month-day .event-dot{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#c58ba8}.month-day.has-task .event-dot{background:#9aaf92}.month-day.has-appt .event-dot{background:#c58ba8}.month-day.has-lesson .lesson-mark{position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#8ba1c3}
+    .month-details{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}.file-input{display:none}
+    .deadline-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.deadline-badge{font-size:11px;border-radius:9px;padding:5px 8px;background:var(--accent-soft);color:var(--accent-strong);font-weight:650}.deadline-badge.overdue{background:#f7e3e1;color:#a34f48}.deadline-badge.today{background:#f7ead7;color:#956d2e}.deadline-badge.done{background:var(--green);color:var(--green-ink)}.task-type{font-size:10px;border-radius:20px;padding:4px 8px;background:var(--surface-2);color:var(--muted)}.semester-week-label{margin-top:10px;padding:9px 11px;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong);font-size:12px;font-weight:650}
+    @media(min-width:650px){main{padding-left:24px;padding-right:24px}.modal-backdrop{align-items:center}.card{padding:17px}}
+
+    /* 全站主題：所有卡片、按鈕、表單、月曆與導覽列共用色彩 tokens */
+    :root{
+      --surface-2:#f1eee7;--surface-3:#e9e5dc;--accent-soft:#e8edf4;--accent-strong:#526b91;
+      --hero-bg:#e8edf4;--hero-icon-bg:#f7f8fa;--nav-bg:rgba(255,254,250,.93);
+      --field-bg:var(--paper);--hint-bg:#f1f0eb;--progress-track:#eeece6;--progress-fill:#9db79e;
+      --task-dot:#9aaf92;--appt-dot:#c58ba8;--lesson-dot:#8ba1c3;--today-border:#9eafc8;
+      --shadow:0 8px 30px rgba(55,52,44,.06);
+    }
+    :root[data-theme="blue"]{
+      --surface-2:#e8eff7;--surface-3:#dce7f2;--accent-soft:#dce9f7;--accent-strong:#4d6d91;
+      --hero-bg:#dce8f4;--hero-icon-bg:#f5f9fd;--nav-bg:rgba(251,253,255,.94);
+      --hint-bg:#eaf1f8;--progress-track:#e3ebf3;--progress-fill:#7f9fbd;
+      --task-dot:#7eaa9b;--appt-dot:#b18aa8;--lesson-dot:#6e91b8;--today-border:#7898bd;
+      --shadow:0 8px 28px rgba(65,91,120,.08);
+    }
+    :root[data-theme="pink"]{
+      --surface-2:#f4e9ef;--surface-3:#ecdce5;--accent-soft:#f3e3eb;--accent-strong:#92677e;
+      --hero-bg:#f0e1e9;--hero-icon-bg:#fff8fb;--nav-bg:rgba(255,250,253,.94);
+      --hint-bg:#f5eaf0;--progress-track:#efe2e9;--progress-fill:#b58aa2;
+      --task-dot:#91a98e;--appt-dot:#b9789c;--lesson-dot:#9b86ae;--today-border:#c18eaa;
+      --shadow:0 8px 28px rgba(132,91,116,.08);
+    }
+    :root[data-theme="green"]{
+      --surface-2:#e8f0e8;--surface-3:#dce9dc;--accent-soft:#e1eee2;--accent-strong:#55765a;
+      --hero-bg:#e1ece1;--hero-icon-bg:#f7fcf7;--nav-bg:rgba(252,255,252,.94);
+      --hint-bg:#eaf2e9;--progress-track:#e3ece2;--progress-fill:#83a889;
+      --task-dot:#6f9b78;--appt-dot:#b18a9b;--lesson-dot:#7e9caa;--today-border:#88a98b;
+      --shadow:0 8px 28px rgba(73,105,76,.08);
+    }
+    body,.card,.stat,.today-pill,.date-chip,.week-day,.month-day,.modal,.bottom-nav,.hero,.btn,.hint,
+    .field input,.field textarea,.field select,.nav-btn,.login-btn{transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease}
+    .hero{background:var(--hero-bg);color:var(--ink);box-shadow:var(--shadow)}
+    .hero .month,.hero .hero-note{color:var(--accent-strong)}
+    .hero-icon{background:var(--hero-icon-bg);color:var(--accent-strong)}
+    .card,.stat{background:var(--paper);border-color:var(--line);box-shadow:var(--shadow)}
+    .btn{background:var(--accent-soft);color:var(--accent-strong)}
+    .btn.dark{background:var(--accent-strong);color:#fff}
+    .btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+    .date-chip.selected,.week-day.chosen,.month-day.picked{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent-strong)}
+    .date-chip.selected b,.week-day.chosen b{color:var(--accent-strong)}
+    .field input,.field textarea,.field select{background:var(--field-bg);border-color:var(--line);color:var(--ink)}
+    .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+    .bottom-nav{background:var(--nav-bg);border-color:var(--line)}
+    .nav-btn{color:var(--muted)}.nav-btn.active{background:var(--accent-soft);color:var(--accent-strong)}
+    .hint{background:var(--hint-bg);color:var(--muted)}
+    .progress{background:var(--progress-track)}.progress i{background:var(--progress-fill)}
+    .appointment-time{color:var(--pink-ink)}
+    .month-day{background:var(--surface-2);color:var(--ink)}
+    .month-day.today{border-color:var(--today-border)}
+    .month-day.has-task .event-dot{background:var(--task-dot)}
+    .month-day.has-appt .event-dot{background:var(--appt-dot)}
+    .month-day.has-lesson .lesson-mark{background:var(--lesson-dot)}
+    .tag{background:var(--accent-soft);color:var(--accent-strong)}
+    .today-pill,.login-btn{background:var(--paper);border-color:var(--line)}
+    .login-btn{color:var(--accent-strong)}
+    .month-details{border-color:var(--line)}
+  </style>
 </head>
 <body>
-  <div id="authScreen" class="auth-screen">
-    <div class="auth-card">
-      <div class="brand-mark">☾</div>
-      <p class="eyebrow">YOUR PERSONAL SPACE</p>
-      <h1>Moonlight</h1>
-      <p class="muted">把每一天，安排成喜歡的樣子。</p>
-      <div class="auth-tabs">
-        <button class="tab active" data-auth-tab="login">登入</button>
-        <button class="tab" data-auth-tab="register">建立帳號</button>
+<div class="app">
+  <header><div><div class="eyebrow">A LITTLE SPACE FOR YOUR DAYS</div><div class="brand">My Calendar<span style="color:#9aabc3">.</span></div></div><div class="header-actions"><div class="today-pill" id="headerDate"></div><button class="login-btn" id="accountButton" onclick="openAccount()">登入</button></div></header>
+  <main>
+    <section class="page active" id="page-home">
+      <div class="greeting"><div class="eyebrow">YOUR PERSONAL PLANNER</div><h1>把日子，慢慢整理好。</h1><p>讓每件重要的小事，都有自己的位置。</p></div>
+      <button class="hero" onclick="openMonthCalendar()" aria-label="開啟月曆"><div><div class="month" id="homeMonth"></div><div class="date-big" id="homeDate"></div><div class="hero-note" id="homeWeekday">點擊查看完整月曆　↗</div></div><div class="hero-icon">▦</div></button>
+      <div class="stats"><div class="stat"><strong id="statTasks">0</strong><span>未完成事項</span></div><div class="stat"><strong id="statDone">0</strong><span>今日已完成</span></div><div class="stat"><strong id="statPlans">0</strong><span>今日行程</span></div></div>
+      <div class="section-head"><h2>近期截止事項</h2><button class="btn small" onclick="go('tasks')">查看全部</button></div><div id="homeTasks"></div>
+      <div class="section-head"><h2>今日課表</h2><button class="btn small ghost" onclick="go('timetable')">查看課表</button></div><div id="homeLessons"></div>
+      <div class="section-head"><h2>近期約會</h2><button class="btn small ghost" onclick="go('appointments')">全部行程</button></div><div id="homeAppointments"></div>
+    </section>
+    <section class="page" id="page-tasks">
+      <div class="toolbar"><div><h2>作業與考試</h2><div class="subtle">集中管理作業、報告與考試期限</div></div><button class="btn dark" onclick="openTask()">＋ 新增項目</button></div>
+      <div class="stats" style="margin:10px 0 14px"><div class="stat"><strong id="taskPendingCount">0</strong><span>未完成</span></div><div class="stat"><strong id="taskWeekCount">0</strong><span>七天內到期</span></div><div class="stat"><strong id="taskOverdueCount">0</strong><span>已逾期</span></div></div><div id="taskList"></div>
+    </section>
+    <section class="page" id="page-timetable">
+      <div class="toolbar"><h2>每週課表</h2><div style="display:flex;gap:6px"><button class="btn ghost" onclick="document.getElementById('icsFile').click()">匯入 .ics</button><button class="btn dark" onclick="openLesson()">＋ 新增課程</button></div></div><input class="file-input" id="icsFile" type="file" accept=".ics,text/calendar" onchange="importICS(event)">
+      <div class="card">
+        <div class="week-switch"><button class="btn ghost small" onclick="shiftWeek(-1)">‹</button><strong id="weekLabel"></strong><button class="btn ghost small" onclick="shiftWeek(1)">›</button><button class="btn small" onclick="goThisWeek()">本週</button></div>
+        <div class="week-days" id="weekDays"></div>
+        <div class="subtle" id="selectedWeekDate"></div><div class="semester-week-label" id="semesterWeekLabel"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost small" onclick="openSemesterSettings()">設定學期起訖日期</button><button class="btn ghost small" id="archiveButton" onclick="openArchivedSemesters()" style="display:none">查看封存學期</button></div>
       </div>
-      <form id="authForm">
-        <label for="authEmail">電子郵件</label>
-        <input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com">
-        <label for="authPassword">密碼</label>
-        <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="至少 6 個字元">
-        <button id="authSubmit" class="primary full" type="submit">登入</button>
-      </form>
-      <p id="authMessage" class="form-message" role="status"></p>
-      <p class="tiny muted">你的私人資料會依 Firebase 使用者帳號分開儲存。</p>
-    </div>
-  </div>
+      <div class="hint">點選任一課程，可編輯該週的學習內容、進度與備註。切換到過去或未來週，也能修改該週紀錄。</div>
+      <div id="lessonList"></div>
+    </section>
+    <section class="page" id="page-appointments">
+      <div class="toolbar"><h2>約會與行程</h2><button class="btn dark" onclick="openAppointment()">＋ 新增行程</button></div>
+      <div class="date-strip" id="apptDateStrip"></div><div class="subtle" id="apptDateLabel" style="margin:0 3px 12px"></div><div id="appointmentList"></div>
+    </section>
+  </main>
+</div>
+<nav class="bottom-nav"><div class="nav-inner">
+  <button class="nav-btn active" data-page="home" onclick="go('home')"><span class="ico">⌂</span>總覽</button>
+  <button class="nav-btn" data-page="tasks" onclick="go('tasks')"><span class="ico">☷</span>待辦</button>
+  <button class="nav-btn" data-page="timetable" onclick="go('timetable')"><span class="ico">▦</span>課表</button>
+  <button class="nav-btn" data-page="appointments" onclick="go('appointments')"><span class="ico">♡</span>約會</button>
+</div></nav>
 
-  <div id="app" class="app-shell hidden">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="Moonlight 首頁"><span class="brand-mark small">☾</span><span>Moonlight</span></a>
-      <div class="side-user">
-        <div id="sideAvatar" class="avatar">M</div>
-        <div class="user-copy"><strong id="sideNickname">Moonlight</strong><small id="sideEmail"></small></div>
-      </div>
-      <nav class="nav">
-        <button class="nav-link active" data-page="overview"><span>⌂</span>總覽</button>
-        <button class="nav-link" data-page="tasks"><span>☑</span>每日待辦</button>
-        <button class="nav-link" data-page="schedule"><span>▦</span>每週課表</button>
-        <button class="nav-link" data-page="appointments"><span>♡</span>約會與行程</button>
-        <button class="nav-link" data-page="calendar"><span>▣</span>完整月曆</button>
-        <button class="nav-link" data-page="profile"><span>⚙</span>個人設定</button>
-      </nav>
-      <div class="sidebar-bottom">
-        <span class="sync-indicator"><i></i><span id="syncText">連線中</span></span>
-        <button id="logoutBtn" class="nav-link logout"><span>↪</span>登出</button>
-      </div>
-    </aside>
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><div id="modalContent"></div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const todayISO=()=>{const d=new Date();return localDate(d)};
+const localDate=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const parseDate=s=>new Date(s+'T12:00:00');
+const addDays=(s,n)=>{const d=parseDate(s);d.setDate(d.getDate()+n);return localDate(d)};
+const fmt=(s,opt={month:'numeric',day:'numeric'})=>parseDate(s).toLocaleDateString('zh-TW',opt);
+const weekday=s=>['日','一','二','三','四','五','六'][parseDate(s).getDay()];
+const mondayOf=s=>{let d=parseDate(s),n=(d.getDay()+6)%7;d.setDate(d.getDate()-n);return localDate(d)};
+const uid=()=>Math.random().toString(36).slice(2,10);
+let data=loadData(), selectedTaskDate=todayISO(), selectedApptDate=todayISO(), apptShowAll=true, weekStart=mondayOf(todayISO()), selectedLessonDate=weekStart;
+// Firebase Web App 設定：使用者提供的專案設定
+const firebaseConfig = {
+  apiKey: "AIzaSyAqu46--3G0Z-SqR77x81bAwxLzWuvtG1U",
+  authDomain: "sylvia-1123.firebaseapp.com",
+  projectId: "sylvia-1123",
+  storageBucket: "sylvia-1123.firebasestorage.app",
+  messagingSenderId: "866122912888",
+  appId: "1:866122912888:web:f9ee6d4cf21b061c7a098d"
+};
+let firebaseReady=false, auth=null, db=null, currentUser=null, saveTimer=null, cloudUnsubscribe=null;
+try { firebase.initializeApp(firebaseConfig); auth=firebase.auth(); db=firebase.firestore(); firebaseReady=true; auth.onAuthStateChanged(handleAuthState); }
+catch(err){ console.error('Firebase 初始化失敗',err); }
+function blankData(){return {tasks:[],appointments:[],lessons:[],logs:{},semester:{start:'',end:''},archivedSemesters:[],profile:{nickname:'',avatar:'',theme:'warm'}}}
+function normalizeData(value){const base=blankData(),v=value||{};return {...base,...v,semester:{...base.semester,...(v.semester||{})},archivedSemesters:Array.isArray(v.archivedSemesters)?v.archivedSemesters:[],tasks:(v.tasks||[]).map(t=>({...t,deadline:t.deadline||t.date||'',type:t.type||'作業',subject:t.subject||''})),appointments:Array.isArray(v.appointments)?v.appointments:[],profile:{...base.profile,...(v.profile||{})}}}
+function loadData(key='myCalendarData'){try{return normalizeData(JSON.parse(localStorage.getItem(key))||blankData())}catch(e){return blankData()}}
+function save(){
+ const userId=currentUser?.uid||null;
+ const snapshot=JSON.parse(JSON.stringify(data));
+ const localKey=userId?'myCalendarData_'+userId:'myCalendarData';
+ try{localStorage.setItem(localKey,JSON.stringify(snapshot));}catch(err){console.warn('本機快取儲存失敗',err);}
+ if(firebaseReady&&userId){
+   clearTimeout(saveTimer);
+   saveTimer=setTimeout(()=>{
+     db.collection('users').doc(userId).collection('planner').doc('main')
+       .set({data:snapshot,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+       .catch(err=>{console.error('Firebase 同步失敗',err);alert('雲端同步失敗：'+err.message+'。請確認 Firestore Rules 與網域設定。')});
+   },350);
+ }
+ render();
+}
+// 學期結束後自動封存舊課表，再清空目前學期的固定課程與週紀錄；不刪除歷史資料。
+function archiveEndedSemester(){
+ const sem=data.semester||{},today=todayISO();
+ if(!sem.start||!sem.end||today<=sem.end)return false;
+ data.archivedSemesters=Array.isArray(data.archivedSemesters)?data.archivedSemesters:[];
+ data.archivedSemesters.push({id:uid(),start:sem.start,end:sem.end,archivedAt:today,lessons:Array.isArray(data.lessons)?data.lessons:[],logs:data.logs||{}});
+ data.lessons=[];data.logs={};data.semester={start:'',end:''};
+ return true;
+}
+function persistAfterAutoArchive(){
+ const userId=currentUser?.uid||null;
+ const snapshot=JSON.parse(JSON.stringify(data));
+ const key=userId?'myCalendarData_'+userId:'myCalendarData';
+ try{localStorage.setItem(key,JSON.stringify(snapshot));}catch(err){console.warn('本機快取儲存失敗',err);}
+ if(firebaseReady&&userId){
+   clearTimeout(saveTimer);
+   saveTimer=setTimeout(()=>db.collection('users').doc(userId).collection('planner').doc('main')
+     .set({data:snapshot,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+     .catch(err=>console.error('學期封存同步失敗',err)),150);
+ }
+}
+function openArchivedSemesters(){
+ const archives=[...(data.archivedSemesters||[])].reverse();
+ if(!archives.length){openModal('<h3>封存學期</h3><p class="subtle">目前沒有已封存的學期。</p><div class="modal-actions"><button class="btn dark" onclick="closeModal()">關閉</button></div>');return;}
+ openModal(`<h3>封存學期紀錄</h3><p class="subtle">學期結束後自動封存的課表與每週學習紀錄，僅供查看，不會影響新學期。</p><div style="max-height:55vh;overflow:auto">${archives.map((a,i)=>`<div class="card" style="margin:8px 0"><b>${fmt(a.start,{year:'numeric',month:'numeric',day:'numeric'})} — ${fmt(a.end,{year:'numeric',month:'numeric',day:'numeric'})}</b><div class="item-meta">已封存 ${a.archivedAt||''} · ${ (a.lessons||[]).length } 門課程</div>${(a.lessons||[]).map(l=>`<div class="item-meta">${['日','一','二','三','四','五','六'][Number(l.day)]} ${esc(l.time||'')} · ${esc(l.name||'未命名課程')}</div>`).join('')||'<div class="item-meta">沒有固定課程</div>'}</div>`).join('')}</div><div class="modal-actions"><button class="btn dark" onclick="closeModal()">關閉</button></div>`);
+}
 
-    <main class="main-content">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow" id="todayLabel">YOUR DAY</p>
-          <h2 id="pageTitle">今日總覽</h2>
-        </div>
-        <button id="mobileMenuBtn" class="icon-button mobile-only" aria-label="開啟選單">☰</button>
-        <div class="top-actions">
-          <span id="todayDate" class="date-chip"></span>
-          <button class="primary" id="quickAddBtn">＋ 新增事項</button>
-        </div>
-      </header>
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='tasks')renderTaskPage();if(page==='timetable')renderTimetable();if(page==='appointments')renderAppointmentPage();window.scrollTo(0,0)}
+function openModal(html){$('modalContent').innerHTML=html;$('modalBackdrop').classList.add('show')}
+function closeModal(){$('modalBackdrop').classList.remove('show')}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function empty(msg){return `<div class="card empty">${msg}</div>`}
+function render(){data=normalizeData(data);if(archiveEndedSemester())persistAfterAutoArchive();applyPreferences();updateAccountButton();const t=todayISO(),tasks=data.tasks.filter(x=>(x.deadline||x.date)===t),done=tasks.filter(x=>x.done).length,appts=data.appointments.filter(x=>x.date===t);
+$('headerDate').textContent=fmt(t,{month:'numeric',day:'numeric'})+' '+weekday(t);
+$('homeMonth').textContent=parseDate(t).toLocaleDateString('zh-TW',{year:'numeric',month:'long'});
+$('homeDate').textContent=parseDate(t).toLocaleDateString('zh-TW',{day:'numeric'});
+$('homeWeekday').textContent='星期'+weekday(t)+'  ·  點擊開啟完整月曆　↗';
+$('statTasks').textContent=data.tasks.filter(x=>!x.done).length;$('statDone').textContent=tasks.filter(x=>x.done).length;$('statPlans').textContent=appts.length;
+const upcoming=data.tasks.filter(x=>!x.done).sort((a,b)=>(a.deadline||a.date||'').localeCompare(b.deadline||b.date||'')).slice(0,4);$('homeTasks').innerHTML=upcoming.length?upcoming.map(taskCard).join(''):empty('目前沒有未完成的作業或考試。');
+const lessons=data.lessons.filter(l=>l.day===parseDate(t).getDay()).sort((a,b)=>a.time.localeCompare(b.time));
+$('homeLessons').innerHTML=lessons.length?lessons.map(l=>`<div class="card"><div class="lesson"><div class="lesson-time">${esc(l.time)}</div><div><div class="lesson-name">${esc(l.name)}</div><div class="lesson-note">${esc(l.place||'')}</div></div><span class="tag">課程</span></div></div>`).join(''):empty('今天沒有固定課程。');
+$('homeAppointments').innerHTML=appts.length?appts.map(appointmentCard).join(''):empty('今天沒有安排約會或活動。');
+if($('page-tasks').classList.contains('active'))renderTaskPage();if($('page-timetable').classList.contains('active'))renderTimetable();if($('page-appointments').classList.contains('active'))renderAppointmentPage();
+}
+function daysUntil(date){if(!date)return null;const a=parseDate(todayISO()),b=parseDate(date);return Math.round((b-a)/86400000)}
+function deadlineText(x){if(x.done)return '已完成';const d=daysUntil(x.deadline||x.date);if(d===null)return '尚未設定期限';if(d<0)return `已逾期 ${Math.abs(d)} 天`;if(d===0)return '今天截止';const weeks=Math.floor(d/7),days=d%7;return `還有 ${weeks} 週 ${days} 天`}
+function taskCard(x){const due=x.deadline||x.date||'',d=daysUntil(due),state=x.done?'done':d<0?'overdue':d===0?'today':'';return `<div class="card"><div class="item"><input type="checkbox" ${x.done?'checked':''} onchange="toggleTask('${x.id}')" style="margin-top:3px;accent-color:var(--accent)"><div class="item-main"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="task-type">${esc(x.type||'作業')}</span>${x.subject?`<span class="tag">${esc(x.subject)}</span>`:''}</div><div class="item-title" style="margin-top:7px;${x.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(x.title)}</div><div class="item-meta">截止：${due?fmt(due,{year:'numeric',month:'long',day:'numeric'})+(x.time?' '+esc(x.time):''):'未設定'}${x.note?' · '+esc(x.note):''}</div><div class="deadline-line"><span class="deadline-badge ${state}">${deadlineText(x)}</span>${!x.done&&d>=0&&d!==null?`<span class="subtle">${d===0?'今天要完成':`距離截止 ${d} 天`}</span>`:''}</div></div><button class="btn ghost small" onclick="openTask('${x.id}')">編輯</button></div></div>`}
+function toggleTask(id){let x=data.tasks.find(t=>t.id===id);if(x)x.done=!x.done;save()}
+function renderTaskPage(){const today=todayISO(),active=data.tasks.filter(x=>!x.done),week=active.filter(x=>{const d=daysUntil(x.deadline||x.date);return d!==null&&d>=0&&d<=7}),overdue=active.filter(x=>daysUntil(x.deadline||x.date)<0);$('taskPendingCount').textContent=active.length;$('taskWeekCount').textContent=week.length;$('taskOverdueCount').textContent=overdue.length;const arr=[...data.tasks].sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;return (a.deadline||a.date||'9999').localeCompare(b.deadline||b.date||'9999')});$('taskList').innerHTML=arr.length?arr.map(taskCard).join(''):empty('還沒有作業、報告或考試。點擊「新增項目」開始建立清單。')}
+function selectTaskDate(s){selectedTaskDate=s;renderTaskPage()}
+function openTask(id){let x=data.tasks.find(t=>t.id===id)||{deadline:selectedTaskDate,date:selectedTaskDate,title:'',type:'作業',subject:'',time:'',note:'',done:false};const due=x.deadline||x.date||todayISO();openModal(`<h3>${id?'編輯項目':'新增作業／報告／考試'}</h3><form onsubmit="saveTask(event,'${id||''}')"><div class="field"><label>項目名稱</label><input name="title" required value="${esc(x.title)}" placeholder="例如：英文閱讀心得、數學段考"></div><div class="form-grid"><div class="field"><label>項目類型</label><select name="type"><option ${x.type==='作業'?'selected':''}>作業</option><option ${x.type==='報告'?'selected':''}>報告</option><option ${x.type==='考試'?'selected':''}>考試</option><option ${x.type==='其他'?'selected':''}>其他</option></select></div><div class="field"><label>科目</label><input name="subject" value="${esc(x.subject||'')}" placeholder="例如：英文"></div></div><div class="form-grid"><div class="field"><label>截止日期</label><input type="date" name="deadline" required value="${due}"></div><div class="field"><label>截止時間（選填）</label><input type="time" name="time" value="${esc(x.time||'')}"></div></div><div class="field"><label>備註</label><textarea name="note" placeholder="作業要求、考試範圍、報告分工等">${esc(x.note||'')}</textarea></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn dark">儲存</button></div>${id?`<button type="button" class="btn ghost" style="width:100%;margin-top:9px" onclick="deleteItem('tasks','${id}')">刪除此項目</button>`:''}</form>`)}
+function saveTask(e,id){e.preventDefault();let f=new FormData(e.target),obj={id:id||uid(),title:f.get('title'),type:f.get('type'),subject:f.get('subject'),deadline:f.get('deadline'),date:f.get('deadline'),time:f.get('time'),note:f.get('note'),done:id?(data.tasks.find(x=>x.id===id)?.done||false):false};if(id)data.tasks=data.tasks.map(x=>x.id===id?obj:x);else data.tasks.push(obj);selectedTaskDate=obj.deadline;closeModal();save()}
+function renderStrip(id,selected,callback){
+ const base=parseDate(selected);
+ let html='';
+ for(let offset=-3;offset<=3;offset++){
+  const date=localDate(new Date(base.getFullYear(),base.getMonth(),base.getDate()+offset,12));
+  html+=`<button class="date-chip ${date===selected?'selected':''}" onclick="${callback}('${date}')">${weekday(date)}<b>${parseDate(date).getDate()}</b></button>`;
+ }
+ $(id).innerHTML=html;
+}
+function setAppointmentView(showAll){apptShowAll=showAll;renderAppointmentPage()}
+function renderAppointmentPage(){
+ renderStrip('apptDateStrip',selectedApptDate,'selectApptDate');
+ $('apptDateLabel').innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${apptShowAll?'全部行程 · 共 '+data.appointments.length+' 筆':fmt(selectedApptDate,{year:'numeric',month:'long',day:'numeric'})+' · 星期'+weekday(selectedApptDate)}</span><span style="display:flex;gap:6px"><button class="btn small ${apptShowAll?'dark':'ghost'}" onclick="setAppointmentView(true)">全部行程</button><button class="btn small ${!apptShowAll?'dark':'ghost'}" onclick="setAppointmentView(false)">選擇日期</button></span></div>`;
+ let arr=(apptShowAll?[...data.appointments]:data.appointments.filter(x=>x.date===selectedApptDate)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||''));
+ if(!arr.length){$('appointmentList').innerHTML=empty(apptShowAll?'目前還沒有任何約會或行程。點擊「新增行程」即可建立。':'這一天還沒有約會或活動。');return;}
+ if(!apptShowAll){$('appointmentList').innerHTML=arr.map(appointmentCard).join('');return;}
+ const groups={};for(const item of arr){const key=item.date||'未設定日期';(groups[key]||(groups[key]=[])).push(item)}
+ $('appointmentList').innerHTML=Object.keys(groups).map(date=>`<div class="section-head" style="margin-top:16px"><h2>${date==='未設定日期'?date:fmt(date,{year:'numeric',month:'long',day:'numeric'})+' · 星期'+weekday(date)}</h2><span class="subtle">${groups[date].length} 筆</span></div>${groups[date].map(appointmentCard).join('')}`).join('');
+}
+function selectApptDate(s){selectedApptDate=s;apptShowAll=false;renderAppointmentPage()}
+function appointmentCard(x){return `<div class="card"><div class="item"><div class="appointment-time">${esc(x.time||'時間未定')}</div><div class="item-main"><div class="item-title">${esc(x.title||'未命名行程')}</div><div class="item-meta">${esc(x.person||'')}${x.place?' · '+esc(x.place):''}${x.note?' · '+esc(x.note):''}</div></div><button class="btn ghost small" onclick="openAppointment('${x.id}')">編輯</button></div></div>`}
+function openAppointment(id){let x=data.appointments.find(a=>a.id===id)||{date:selectedApptDate,title:'',time:'',person:'',place:'',note:''};openModal(`<h3>${id?'編輯行程':'新增約會／行程'}</h3><form onsubmit="saveAppointment(event,'${id||''}')"><div class="field"><label>行程名稱</label><input name="title" required value="${esc(x.title)}" placeholder="例如：和朋友吃飯"></div><div class="form-grid"><div class="field"><label>日期</label><input type="date" name="date" required value="${x.date}"></div><div class="field"><label>時間</label><input type="time" name="time" value="${x.time}"></div></div><div class="form-grid"><div class="field"><label>對象</label><input name="person" value="${esc(x.person)}" placeholder="和誰一起"></div><div class="field"><label>地點</label><input name="place" value="${esc(x.place)}" placeholder="地點"></div></div><div class="field"><label>備註</label><textarea name="note">${esc(x.note)}</textarea></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn dark">儲存</button></div>${id?`<button type="button" class="btn ghost" style="width:100%;margin-top:9px" onclick="deleteItem('appointments','${id}')">刪除此行程</button>`:''}</form>`)}
+function saveAppointment(e,id){e.preventDefault();let f=new FormData(e.target),obj={id:id||uid(),title:f.get('title'),date:f.get('date'),time:f.get('time'),person:f.get('person'),place:f.get('place'),note:f.get('note')};if(id)data.appointments=data.appointments.map(x=>x.id===id?obj:x);else data.appointments.push(obj);selectedApptDate=obj.date;apptShowAll=false;closeModal();save()}
+function deleteItem(type,id){if(!confirm('確定要刪除這筆資料嗎？'))return;data[type]=data[type].filter(x=>x.id!==id);closeModal();save()}
+function shiftWeek(n){weekStart=addDays(weekStart,n*7);selectedLessonDate=weekStart;renderTimetable()}
+function goThisWeek(){weekStart=mondayOf(todayISO());selectedLessonDate=todayISO();renderTimetable()}
+function semesterWeekInfo(date){const start=data.semester?.start,end=data.semester?.end;if(!start||!end)return null;const n=Math.floor((parseDate(date)-parseDate(start))/604800000)+1,total=Math.ceil((parseDate(end)-parseDate(start)+86400000)/604800000);if(n<1||parseDate(date)>parseDate(end))return {outside:true,total};return {week:n,total};}
+function renderTimetable(){let end=addDays(weekStart,6);$('weekLabel').textContent=fmt(weekStart,{month:'numeric',day:'numeric'})+' — '+fmt(end,{month:'numeric',day:'numeric'});const sem=semesterWeekInfo(selectedLessonDate),todaySem=semesterWeekInfo(todayISO());$('semesterWeekLabel').textContent=sem?(sem.outside?`所選日期不在設定的學期範圍內 · 共 ${sem.total} 週`:`第 ${sem.week} 週／共 ${sem.total} 週${todaySem&&!todaySem.outside?` · 今天是第 ${todaySem.week} 週`:''}`):((data.archivedSemesters||[]).length?'上一學期已結束，課表已自動清空。可以設定新學期的起訖日期。':'尚未設定學期起訖日期，設定後即可自動顯示週次。');const archiveButton=$('archiveButton');if(archiveButton)archiveButton.style.display=(data.archivedSemesters||[]).length?'inline-flex':'none';let days='';for(let i=0;i<7;i++){let s=addDays(weekStart,i);days+=`<button class="week-day ${s===selectedLessonDate?'chosen':''}" onclick="selectLessonDay('${s}')">${weekday(s)}<b>${parseDate(s).getDate()}</b></button>`}$('weekDays').innerHTML=days;$('selectedWeekDate').textContent=fmt(selectedLessonDate,{year:'numeric',month:'long',day:'numeric'})+' · 星期'+weekday(selectedLessonDate);
+let day=parseDate(selectedLessonDate).getDay(),arr=data.lessons.filter(l=>l.day===day).sort((a,b)=>a.time.localeCompare(b.time));
+$('lessonList').innerHTML=arr.length?arr.map(l=>{let log=data.logs[selectedLessonDate+'_'+l.id]||{};return `<div class="card"><div class="lesson"><div class="lesson-time">${esc(l.time)}</div><div><div class="lesson-name">${esc(l.name)}</div><div class="lesson-note">${esc(log.content||l.content||'尚未填寫本週內容')}</div><div class="progress"><i style="width:${Math.max(0,Math.min(100,Number(log.progress??0)))}%"></i></div><div class="item-meta">本週進度：${Number(log.progress??0)}% ${log.note?'· '+esc(log.note):''}</div></div><button class="btn small ghost" onclick="editLessonWeek('${l.id}','${selectedLessonDate}')">編輯</button></div></div>`}).join(''):empty((data.archivedSemesters||[]).length&&!data.semester.start?'上一學期已結束，固定課表已自動清空。設定新學期後即可新增課程。':'這一天還沒有課程。你可以新增固定在每週這一天的課程。')}
+function selectLessonDay(s){selectedLessonDate=s;weekStart=mondayOf(s);renderTimetable()}
+function openSemesterSettings(){const sem=data.semester||{};openModal(`<h3>學期週次設定</h3><p class="subtle">設定學期第一週的起始日，以及最後一週的結束日。系統會以起始日為第一週，自動計算總週數與目前週次。</p><form onsubmit="saveSemesterSettings(event)"><div class="field"><label>學期第一週開始日期</label><input type="date" name="start" required value="${esc(sem.start||'')}"></div><div class="field"><label>學期最後一週結束日期</label><input type="date" name="end" required value="${esc(sem.end||'')}"></div><div class="hint">例如：第一週從 9 月 1 日開始，最後一週到 1 月 18 日結束。週次會每 7 天遞增。</div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn dark">儲存學期設定</button></div></form>`)}
+function saveSemesterSettings(e){e.preventDefault();const f=new FormData(e.target),start=f.get('start'),end=f.get('end');if(end<start){alert('學期結束日期必須晚於開始日期。');return}data.semester={start,end};closeModal();save()}
+function openLesson(id){let x=data.lessons.find(l=>l.id===id)||{name:'',day:parseDate(selectedLessonDate).getDay(),time:'09:00',place:'',content:''};openModal(`<h3>${id?'編輯固定課程':'新增每週課程'}</h3><form onsubmit="saveLesson(event,'${id||''}')"><div class="field"><label>課程名稱</label><input name="name" required value="${esc(x.name)}" placeholder="例如：英文"></div><div class="form-grid"><div class="field"><label>每週星期</label><select name="day">${['日','一','二','三','四','五','六'].map((d,i)=>`<option value="${i}" ${i===Number(x.day)?'selected':''}>星期${d}</option>`).join('')}</select></div><div class="field"><label>上課時間</label><input type="time" name="time" value="${x.time}"></div></div><div class="field"><label>地點／教室</label><input name="place" value="${esc(x.place)}"></div><div class="field"><label>課程預設內容</label><textarea name="content">${esc(x.content)}</textarea></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn dark">儲存</button></div>${id?`<button type="button" class="btn ghost" style="width:100%;margin-top:9px" onclick="deleteItem('lessons','${id}')">刪除固定課程</button>`:''}</form>`)}
+function saveLesson(e,id){e.preventDefault();let f=new FormData(e.target),obj={id:id||uid(),name:f.get('name'),day:Number(f.get('day')),time:f.get('time'),place:f.get('place'),content:f.get('content')};if(id)data.lessons=data.lessons.map(x=>x.id===id?obj:x);else data.lessons.push(obj);closeModal();save()}
+function editLessonWeek(id,date){let l=data.lessons.find(x=>x.id===id),key=date+'_'+id,log=data.logs[key]||{content:l.content||'',progress:0,note:''};openModal(`<h3>本週課程紀錄</h3><div class="subtle">${esc(l.name)} · ${fmt(date,{year:'numeric',month:'long',day:'numeric'})}</div><form onsubmit="saveLessonWeek(event,'${id}','${date}')"><div class="field"><label>本週學習內容</label><textarea name="content" placeholder="這週上了什麼、讀到哪裡？">${esc(log.content)}</textarea></div><div class="field"><label>本週進度（0–100%）</label><input type="number" name="progress" min="0" max="100" value="${Number(log.progress)}"></div><div class="field"><label>備註／下週待完成</label><textarea name="note" placeholder="記錄需要複習的地方">${esc(log.note)}</textarea></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn dark">儲存本週紀錄</button></div><button type="button" class="btn ghost" style="width:100%;margin-top:9px" onclick="openLesson('${id}')">編輯固定課程設定</button></form>`)}
+function saveLessonWeek(e,id,date){e.preventDefault();let f=new FormData(e.target);data.logs[date+'_'+id]={content:f.get('content'),progress:Math.max(0,Math.min(100,Number(f.get('progress')))),note:f.get('note')};closeModal();save()}
+function openMonthCalendar(date=todayISO()){
+ let shown=parseDate(date),picked=date;
+ function draw(){let y=shown.getFullYear(),m=shown.getMonth(),first=new Date(y,m,1),offset=first.getDay(),days=new Date(y,m+1,0).getDate();let html='<div class="month-grid">'+['日','一','二','三','四','五','六'].map(d=>`<div class="month-weekday">${d}</div>`).join('');
+ for(let i=0;i<offset;i++)html+=`<div></div>`;
+ for(let d=1;d<=days;d++){let ds=localDate(new Date(y,m,d,12)),hasA=data.appointments.some(a=>a.date===ds),hasT=data.tasks.some(t=>(t.deadline||t.date)===ds),hasL=data.lessons.some(l=>l.day===parseDate(ds).getDay());html+=`<button class="month-day ${ds===todayISO()?'today':''} ${ds===picked?'picked':''} ${hasT?'has-task':''} ${hasA?'has-appt':''}" onclick="pickMonthDate('${ds}')">${d}${hasA||hasT?'<i class="event-dot"></i>':''}${hasL?'<i class="lesson-mark"></i>':''}</button>`}
+ html+='</div>';let dayA=data.appointments.filter(a=>a.date===picked).sort((a,b)=>(a.time||'').localeCompare(b.time||'')),dayT=data.tasks.filter(t=>(t.deadline||t.date)===picked),dayL=data.lessons.filter(l=>l.day===parseDate(picked).getDay());$('monthGrid').innerHTML=html;$('monthTitle').textContent=`${y} 年 ${m+1} 月`;$('monthSelectedLabel').textContent=fmt(picked,{year:'numeric',month:'long',day:'numeric'})+' · 星期'+weekday(picked);$('monthSelectedItems').innerHTML=[...dayA.map(a=>`<div class="item-meta">♡ ${esc(a.time||'時間未定')}　${esc(a.title)}</div>`),...dayT.map(t=>`<div class="item-meta">☷ ${t.done?'✓ ':''}${esc(t.title)}</div>`),...dayL.map(l=>`<div class="item-meta">▦ ${esc(l.time)}　${esc(l.name)}</div>`)].join('')||'<div class="subtle">這一天目前沒有安排。</div>';}
+ window.pickMonthDate=function(ds){picked=ds;draw()};window.shiftMonth=function(n){shown=new Date(shown.getFullYear(),shown.getMonth()+n,1);draw()};window.openPickedDay=function(){selectedTaskDate=picked;selectedApptDate=picked;closeModal();go('appointments');renderAppointmentPage()};
+ openModal(`<div class="toolbar" style="margin-top:0"><h3 style="margin:0">月曆</h3><button class="btn ghost small" onclick="closeModal()">關閉</button></div><div class="toolbar"><button class="btn ghost" onclick="shiftMonth(-1)">‹ 上個月</button><strong id="monthTitle"></strong><button class="btn ghost" onclick="shiftMonth(1)">下個月 ›</button></div><div class="month-grid" id="monthGrid"></div><div class="month-details"><div class="subtle" id="monthSelectedLabel"></div><div id="monthSelectedItems" style="margin-top:8px;line-height:1.8"></div><button class="btn dark" style="width:100%;margin-top:12px" onclick="openPickedDay()">查看這一天的行程</button></div><div class="hint">粉色圓點代表有約會；綠色圓點代表有待辦；右上角藍點代表當天有固定課程。</div>`);draw();
+}
+function openAccount(){
+ pendingAvatar='';
+ const profile=data.profile||{nickname:'',avatar:'',theme:'warm'};
+ const avatar=profile.avatar?`<img class="avatar-preview" id="avatarPreview" src="${esc(profile.avatar)}" alt="頭像預覽">`:`<div class="avatar-preview" id="avatarPreview">${esc((profile.nickname||'我').slice(0,1))}</div>`;
+ const authInfo=currentUser?`<div class="hint">已登入：${esc(currentUser.email||'')}<br>個人資料、待辦、課表與約會會同步儲存在 Firebase。</div>`:`<div class="hint">目前使用本機模式。登入後，個人資料與行事曆就能同步到其他裝置。</div>`;
+ const authActions=currentUser?`<button type="button" class="btn ghost" style="width:100%;margin-top:9px" onclick="signOutUser()">登出</button>`:`<div class="field"><label>電子郵件（登入／註冊）</label><input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com"></div><div class="field"><label>密碼</label><input id="accountPassword" type="password" minlength="6" autocomplete="current-password" placeholder="至少 6 個字元"></div><div id="authMessage" class="subtle" role="status"></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="signUpFromAccount()">建立帳號</button><button type="button" class="btn dark" onclick="signInFromAccount()">登入</button></div>`;
+ openModal(`<h3>個人資料與偏好</h3>${authInfo}<form onsubmit="saveProfile(event)"><div class="profile-row">${avatar}<div><b>個人頭像</b><div class="subtle">選擇一張照片作為你的個人頭像</div><label class="btn small" style="display:inline-block;margin-top:7px">選擇照片<input type="file" accept="image/*" onchange="previewAvatar(event)" style="display:none"></label><button type="button" class="btn ghost small" onclick="removeAvatar()">移除</button></div></div><div class="field"><label for="profileNickname">暱稱</label><input id="profileNickname" name="nickname" maxlength="24" value="${esc(profile.nickname||'')}" placeholder="輸入你想顯示的暱稱"></div><div class="field"><label for="profileTheme">介面偏好</label><select id="profileTheme" name="theme"><option value="warm" ${profile.theme==='warm'?'selected':''}>奶油米白（預設）</option><option value="blue" ${profile.theme==='blue'?'selected':''}>霧藍</option><option value="pink" ${profile.theme==='pink'?'selected':''}>柔粉</option><option value="green" ${profile.theme==='green'?'selected':''}>鼠尾草綠</option></select></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">關閉</button><button class="btn dark">儲存個人資料</button></div></form>${authActions}`);
+}
+let pendingAvatar='';
+function previewAvatar(event){const file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('請選擇圖片檔案。');return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const size=256,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d');const scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);pendingAvatar=canvas.toDataURL('image/jpeg',0.76);$('avatarPreview').outerHTML=`<img class="avatar-preview" id="avatarPreview" src="${pendingAvatar}" alt="頭像預覽">`};img.onerror=()=>alert('無法讀取這張圖片，請改用 JPG 或 PNG。');img.src=reader.result};reader.readAsDataURL(file)}
+function removeAvatar(){pendingAvatar='__REMOVE__';const el=$('avatarPreview');if(el)el.outerHTML=`<div class="avatar-preview" id="avatarPreview">${esc(($('profileNickname')?.value||'我').slice(0,1))}</div>`}
+function saveProfile(e){e.preventDefault();const f=new FormData(e.target);data=normalizeData(data);data.profile={nickname:String(f.get('nickname')||'').trim(),avatar:pendingAvatar==='__REMOVE__'?'':(pendingAvatar||data.profile.avatar||''),theme:f.get('theme')||'warm'};pendingAvatar='';save();closeModal()}
+function applyPreferences(){const theme=data.profile?.theme||'warm';document.documentElement.dataset.theme=['warm','blue','pink','green'].includes(theme)?theme:'warm'}
+function updateAccountButton(){const p=data.profile||{},label=p.nickname|| (currentUser?(currentUser.email||'已登入'):'登入');$('accountButton').innerHTML=`${p.avatar?`<img class="account-avatar" src="${esc(p.avatar)}" alt="">`:`<span class="account-avatar">${esc(label.slice(0,1)||'我')}</span>`}<span>${esc(label)}</span>`}
+async function signInFromAccount(){if(!firebaseReady){$('authMessage').textContent='Firebase 尚未完成設定。';return}const email=$('accountEmail').value,password=$('accountPassword').value;$('authMessage').textContent='登入中…';try{await auth.signInWithEmailAndPassword(email,password);$('authMessage').textContent='登入成功，正在同步…';setTimeout(closeModal,500)}catch(err){$('authMessage').textContent=authErrorText(err)}}
+async function signUpFromAccount(){if(!firebaseReady){$('authMessage').textContent='Firebase 尚未完成設定。';return}const email=$('accountEmail').value,password=$('accountPassword').value;if(!email||!password){$('authMessage').textContent='請先填寫電子郵件與密碼。';return}if(password.length<6){$('authMessage').textContent='密碼至少需要 6 個字元。';return}try{await auth.createUserWithEmailAndPassword(email,password);$('authMessage').textContent='帳號建立成功！';setTimeout(closeModal,700)}catch(err){$('authMessage').textContent=authErrorText(err)}}
+let authGeneration=0;
+function handleAuthState(user){
+ const generation=++authGeneration;
+ currentUser=user||null;
+ clearTimeout(saveTimer);
+ if(cloudUnsubscribe){cloudUnsubscribe();cloudUnsubscribe=null;}
+ updateAccountButton();
+ if(user){
+   loadUserData(user,generation).catch(err=>{
+     if(generation!==authGeneration)return;
+     console.error('讀取雲端資料失敗',err);
+     $('authMessage') && ($('authMessage').textContent='雲端資料讀取失敗：'+err.message);
+     alert('讀取雲端資料失敗：'+err.message+'。請確認 Firestore Rules 已發布。');
+   });
+ }else{
+   data=loadData();
+   render();
+ }
+}
+async function loadUserData(user,generation){
+ const userId=user.uid;
+ const ref=db.collection('users').doc(userId).collection('planner').doc('main');
+ const snap=await ref.get();
+ if(generation!==authGeneration||!currentUser||currentUser.uid!==userId)return;
+ if(snap.exists && snap.data() && snap.data().data){
+   data=normalizeData(snap.data().data);
+ }else{
+   // 首次登入時承接此帳號的快取；若沒有，僅將匿名舊資料遷移給第一個登入帳號。
+   const userCacheKey='myCalendarData_'+userId;
+   const hasUserCache=!!localStorage.getItem(userCacheKey);
+   const legacyAnonymous=localStorage.getItem('myCalendarData');
+   data=hasUserCache?loadData(userCacheKey):(legacyAnonymous?loadData('myCalendarData'):blankData());
+   const initialSnapshot=JSON.parse(JSON.stringify(data));
+   await ref.set({data:initialSnapshot,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   if(generation!==authGeneration||!currentUser||currentUser.uid!==userId)return;
+   if(legacyAnonymous && !hasUserCache){
+     try{localStorage.removeItem('myCalendarData');}catch(_){}
+   }
+ }
+ try{localStorage.setItem('myCalendarData_'+userId,JSON.stringify(data));}catch(err){console.warn('本機快取儲存失敗',err);}
+ render();
+ // Subscribe only after the initial read/migration has completed.
+ cloudUnsubscribe=ref.onSnapshot(remote=>{
+   if(generation!==authGeneration||!currentUser||currentUser.uid!==userId)return;
+   if(!remote.exists||!remote.data()||!remote.data().data)return;
+   const incoming=normalizeData(remote.data().data);
+   if(JSON.stringify(incoming)!==JSON.stringify(data)){
+     data=incoming;
+     try{localStorage.setItem('myCalendarData_'+userId,JSON.stringify(data));}catch(err){console.warn('本機快取儲存失敗',err);}
+     render();
+   }
+ },err=>console.error('Firebase 即時同步監聽失敗',err));
+}
+async function signInUser(e){e.preventDefault();let f=new FormData(e.target);$('authMessage').textContent='登入中…';try{await auth.signInWithEmailAndPassword(f.get('email'),f.get('password'));$('authMessage').textContent='登入成功，正在同步…';setTimeout(closeModal,500)}catch(err){$('authMessage').textContent=authErrorText(err)}}
+async function signUpUser(){let form=$('modalContent').querySelector('form'),f=new FormData(form);if(!f.get('email')||!f.get('password')){$('authMessage').textContent='請先填寫電子郵件與密碼。';return}if(String(f.get('password')).length<6){$('authMessage').textContent='密碼至少需要 6 個字元。';return}try{await auth.createUserWithEmailAndPassword(f.get('email'),f.get('password'));$('authMessage').textContent='帳號建立成功！正在建立你的雲端行事曆…';setTimeout(closeModal,700)}catch(err){$('authMessage').textContent=authErrorText(err)}}
+function authErrorText(err){const map={'auth/email-already-in-use':'這個電子郵件已經註冊。','auth/invalid-email':'電子郵件格式不正確。','auth/weak-password':'密碼強度不足，請設定至少 6 個字元。','auth/user-not-found':'找不到這個帳號。','auth/wrong-password':'密碼不正確。','auth/invalid-credential':'電子郵件或密碼不正確。','auth/too-many-requests':'嘗試次數過多，請稍後再試。'};return map[err.code]||err.message||'發生錯誤，請稍後再試。'}
+async function signOutUser(){try{await auth.signOut();currentUser=null;data=loadData();updateAccountButton();closeModal();render()}catch(err){alert('登出失敗：'+err.message)}}
+function parseICSDate(raw){if(!raw)return null;let v=raw.split(':').slice(-1)[0].trim();let m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?Z?)?$/);if(!m)return null;return {date:`${m[1]}-${m[2]}-${m[3]}`,time:m[4]?`${m[4]}:${m[5]}`:''}}
+function icsUnescape(v=''){return v.replace(/\\n/gi,'\n').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\')}
+let pendingICS=[];
+async function importICS(e){let file=e.target.files[0];if(!file)return;try{let raw=await file.text();raw=raw.replace(/\r?\n[ \t]/g,'');let blocks=raw.split('BEGIN:VEVENT').slice(1);pendingICS=[];for(let block of blocks){let lines=block.split(/\r?\n/),props={};for(let line of lines){let idx=line.indexOf(':');if(idx<0)continue;let key=line.slice(0,idx).split(';')[0].toUpperCase(),val=line.slice(idx+1);if(['SUMMARY','DTSTART','DTEND','LOCATION','DESCRIPTION','RRULE','UID'].includes(key))props[key]=val}let start=parseICSDate(props.DTSTART);if(!start)continue;let weekly=(props.RRULE||'').includes('FREQ=WEEKLY'),id='ics_'+(props.UID||uid());if(weekly&&data.lessons.some(x=>x.id===id))continue;if(!weekly&&data.appointments.some(x=>x.id===id))continue;pendingICS.push({id,weekly,title:icsUnescape(props.SUMMARY||'未命名行程'),date:start.date,time:start.time,day:parseDate(start.date).getDay(),place:icsUnescape(props.LOCATION||''),note:icsUnescape(props.DESCRIPTION||'')})}e.target.value='';if(!pendingICS.length){alert('沒有找到可匯入的新行程。');return}openICSPreview()}catch(err){console.error(err);alert('讀取失敗，請確認檔案是有效的 .ics 行事曆檔。')}}
+function openICSPreview(){openModal(`<h3>確認匯入行事曆</h3><p class="subtle">找到 ${pendingICS.length} 筆新事件。取消勾選即可略過不需要的項目。</p><div style="max-height:48vh;overflow:auto">${pendingICS.map((x,i)=>`<label style="display:flex;gap:9px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--line);font-size:12px"><input type="checkbox" class="ics-choice" value="${i}" checked style="accent-color:#809a83;margin-top:2px"><span><b>${esc(x.title)}</b><br><span class="subtle">${x.weekly?'每週課程':'單次行程'} · ${fmt(x.date,{year:'numeric',month:'numeric',day:'numeric'})} ${esc(x.time||'全天')} ${x.place?'· '+esc(x.place):''}</span></span></label>`).join('')}</div><div class="modal-actions"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn dark" onclick="confirmICSImport()">匯入選取項目</button></div>`)}
+function confirmICSImport(){let chosen=[...document.querySelectorAll('.ics-choice:checked')].map(el=>pendingICS[Number(el.value)]);let a=0,b=0;for(let x of chosen){if(x.weekly){data.lessons.push({id:x.id,name:x.title,day:x.day,time:x.time||'09:00',place:x.place,content:x.note});a++}else{data.appointments.push({id:x.id,title:x.title,date:x.date,time:x.time,person:'',place:x.place,note:x.note});b++}}pendingICS=[];closeModal();save();alert(`匯入完成！\n每週課程：${a} 筆\n單次行程：${b} 筆`)}
 
-      <section id="page-overview" class="page active">
-        <div class="welcome-panel">
-          <div><p class="eyebrow">A LITTLE PLAN, A LOVELY DAY</p><h1 id="welcomeTitle">今天也慢慢來。</h1><p class="muted">把重要的事放進日程，也記得留一點空白給自己。</p></div>
-          <div class="moon-art" aria-hidden="true">☾</div>
-        </div>
-        <div class="stats-grid">
-          <article class="stat-card"><span>今日待辦</span><strong id="statTasks">0</strong><small>件待完成事項</small></article>
-          <article class="stat-card"><span>近期行程</span><strong id="statAppointments">0</strong><small>筆未來行程</small></article>
-          <article class="stat-card"><span>本週課程</span><strong id="statClasses">0</strong><small>堂已安排課程</small></article>
-        </div>
-        <div class="content-grid">
-          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">TODAY</p><h3>今日待辦</h3></div><button class="text-button" data-go="tasks">查看全部 →</button></div><div id="overviewTasks" class="item-list empty-state">目前還沒有待辦事項。</div></section>
-          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">UP NEXT</p><h3>近期行程</h3></div><button class="text-button" data-go="appointments">查看全部 →</button></div><div id="overviewAppointments" class="item-list empty-state">目前沒有即將到來的行程。</div></section>
-        </div>
-      </section>
-
-      <section id="page-tasks" class="page">
-        <div class="section-intro"><div><p class="eyebrow">DAILY CHECKLIST</p><h3>把今天的事情一件件完成。</h3></div><button class="primary" id="addTaskBtn">＋ 新增待辦</button></div>
-        <div class="toolbar"><input id="taskDateFilter" type="date"><select id="taskFilter"><option value="all">全部狀態</option><option value="open">未完成</option><option value="done">已完成</option></select></div>
-        <div id="tasksList" class="item-list"><div class="empty-state">載入中⋯</div></div>
-      </section>
-
-      <section id="page-schedule" class="page">
-        <div class="section-intro"><div><p class="eyebrow">WEEKLY TIMETABLE</p><h3>讓每週有自己的節奏。</h3></div><button class="primary" id="addClassBtn">＋ 新增課程</button></div>
-        <div class="toolbar"><button class="secondary" id="prevWeek">← 前一週</button><strong id="weekLabel"></strong><button class="secondary" id="nextWeek">下一週 →</button></div>
-        <div id="scheduleGrid" class="schedule-grid"></div>
-        <p class="hint">點選課程卡片即可編輯內容與進度。課程會保留日期，方便回顧過去的安排。</p>
-      </section>
-
-      <section id="page-appointments" class="page">
-        <div class="section-intro"><div><p class="eyebrow">PLANS & APPOINTMENTS</p><h3>把想見的人與重要的事記下來。</h3></div><button class="primary" id="addAppointmentBtn">＋ 新增行程</button></div>
-        <div class="toolbar"><select id="appointmentFilter"><option value="upcoming">即將到來</option><option value="all">全部行程</option><option value="past">過去行程</option></select></div>
-        <div id="appointmentsList" class="item-list"><div class="empty-state">載入中⋯</div></div>
-      </section>
-
-      <section id="page-calendar" class="page">
-        <div class="section-intro"><div><p class="eyebrow">MONTHLY VIEW</p><h3>在月曆裡看見生活的安排。</h3></div><button class="primary" id="calendarAddBtn">＋ 新增行程</button></div>
-        <div class="calendar-panel">
-          <div class="calendar-toolbar"><button class="secondary" id="prevMonth">←</button><h3 id="monthTitle"></h3><button class="secondary" id="nextMonth">→</button><button class="text-button" id="todayMonth">回到今天</button></div>
-          <div class="calendar-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
-          <div id="calendarDays" class="calendar-days"></div>
-        </div>
-        <div class="panel selected-day-panel"><div class="panel-heading"><div><p class="eyebrow">SELECTED DATE</p><h3 id="selectedDateTitle">選擇日期</h3></div><button class="text-button" id="selectedDateAdd">＋ 新增</button></div><div id="selectedDateItems" class="item-list empty-state">選擇月曆上的日期查看事項。</div></div>
-      </section>
-
-      <section id="page-profile" class="page">
-        <div class="section-intro"><div><p class="eyebrow">YOUR SPACE</p><h3>讓 Moonlight 更符合你的習慣。</h3></div></div>
-        <div class="panel profile-panel">
-          <div class="profile-avatar-wrap"><div id="profileAvatar" class="avatar large">M</div><label class="secondary file-label">選擇頭像<input id="avatarFile" type="file" accept="image/*" hidden></label></div>
-          <form id="profileForm" class="profile-form">
-            <label for="nicknameInput">暱稱</label><input id="nicknameInput" maxlength="30" placeholder="輸入你的暱稱">
-            <label for="avatarUrlInput">頭像圖片網址（選填）</label><input id="avatarUrlInput" type="url" placeholder="https://...">
-            <label for="themeSelect">介面主題</label><select id="themeSelect"><option value="light">月光米白</option><option value="dark">夜幕深藍</option><option value="lavender">霧紫晨光</option></select>
-            <label for="preferenceInput">個人備註／偏好</label><textarea id="preferenceInput" rows="3" maxlength="500" placeholder="例如：喜歡簡潔的行程畫面⋯"></textarea>
-            <button class="primary" type="submit">儲存個人設定</button>
-          </form>
-        </div>
-        <div class="panel data-panel"><h3>資料管理</h3><p class="muted">可以將行程資料匯出備份，或匯入標準 iCalendar（.ics）行事曆檔案。</p><div class="button-row"><button id="exportBtn" class="secondary">匯出資料備份</button><label class="secondary file-label">匯入 .ics<input id="icsFile" type="file" accept=".ics,text/calendar" hidden></label></div><p class="tiny muted">匯入前請確認檔案內容。匯入的事件會新增到目前登入帳號。</p></div>
-      </section>
-    </main>
-  </div>
-
-  <dialog id="itemDialog">
-    <form id="itemForm" method="dialog">
-      <div class="dialog-heading"><div><p class="eyebrow" id="dialogEyebrow">NEW ITEM</p><h3 id="dialogTitle">新增事項</h3></div><button type="button" class="icon-button" id="closeDialog" aria-label="關閉">×</button></div>
-      <input type="hidden" id="itemId"><input type="hidden" id="itemType">
-      <label for="itemTitle">標題</label><input id="itemTitle" required maxlength="100" placeholder="輸入標題">
-      <div id="taskFields" class="form-fields hidden">
-        <label for="itemDate">日期</label><input id="itemDate" type="date" required>
-        <label for="itemTime">時間（選填）</label><input id="itemTime" type="time">
-        <label for="itemNote">備註</label><textarea id="itemNote" rows="3" maxlength="1000"></textarea>
-      </div>
-      <div id="appointmentFields" class="form-fields hidden">
-        <label for="appointmentDate">日期</label><input id="appointmentDate" type="date" required>
-        <label for="appointmentTime">時間（選填）</label><input id="appointmentTime" type="time">
-        <label for="appointmentLocation">地點（選填）</label><input id="appointmentLocation" maxlength="150">
-        <label for="appointmentNote">備註</label><textarea id="appointmentNote" rows="3" maxlength="1000"></textarea>
-      </div>
-      <div id="classFields" class="form-fields hidden">
-        <label for="classDate">上課日期</label><input id="classDate" type="date" required>
-        <label for="classStart">開始時間</label><input id="classStart" type="time">
-        <label for="classEnd">結束時間</label><input id="classEnd" type="time">
-        <label for="classLocation">教室／地點</label><input id="classLocation" maxlength="150">
-        <label for="classProgress">學習進度</label><select id="classProgress"><option value="未開始">未開始</option><option value="進行中">進行中</option><option value="已完成">已完成</option></select>
-        <label for="classNote">課程內容／備註</label><textarea id="classNote" rows="3" maxlength="1000"></textarea>
-      </div>
-      <p id="dialogError" class="form-message" role="alert"></p>
-      <div class="dialog-actions"><button type="button" id="deleteItemBtn" class="danger hidden">刪除</button><span class="spacer"></span><button type="button" id="cancelDialog" class="secondary">取消</button><button type="submit" class="primary">儲存</button></div>
-    </form>
-  </dialog>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./script.js"></script>
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.warn));
+</script>
 </body>
 </html>

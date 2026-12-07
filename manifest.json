@@ -1,13 +1,10 @@
 {
-  "name": "Moonlight 個人行事曆",
+  "name": "Moonlight｜個人行事曆",
   "short_name": "Moonlight",
-  "description": "個人待辦、課表與行程管理",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f2ed",
-  "theme_color": "#f5f2ed",
-  "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
-  ]
+  "background_color": "#f5f3ef",
+  "theme_color": "#f5f3ef",
+  "lang": "zh-TW"
 }
