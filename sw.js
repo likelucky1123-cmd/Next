@@ -1,4 +1,4 @@
-const CACHE="moonlight-v2.0.4-zh-fix";
+const CACHE="moonlight-v2.0.5-calendar-nav";
 const ASSETS=["./","./index.html","./manifest.json"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
