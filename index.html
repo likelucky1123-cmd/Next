@@ -24,9 +24,33 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-vis
 .empty{padding:25px 10px;text-align:center;color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:12px}.tab.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
 input,textarea,select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:11px 12px}textarea{min-height:86px;resize:vertical}label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}.field{margin-bottom:13px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.weekday,.day{font-size:12px;text-align:center;padding:9px 0}.weekday{color:var(--muted)}.day{border:0;border-radius:12px;background:transparent;color:var(--text);position:relative;min-height:39px}.day.muted-day{opacity:.35}.day.today{background:var(--surface2);font-weight:700}.day.selected{background:var(--accent);color:var(--accentText)}.day.has-event:after{content:"";width:4px;height:4px;border-radius:50%;background:var(--accent);position:absolute;bottom:4px;left:calc(50% - 2px)}.day.selected.has-event:after{background:var(--accentText)}
-.nav-bottom{position:fixed!important;display:flex!important;visibility:visible!important;z-index:999;bottom:0;left:0;right:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));justify-content:center;pointer-events:none}.nav-inner{pointer-events:auto;display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:7px;width:min(100%,620px);min-height:66px;box-shadow:0 8px 30px rgba(50,40,30,.12);justify-content:space-around}.nav-link{border:0;background:transparent;color:var(--muted);padding:12px 8px;border-radius:15px;font-size:0;display:grid;place-items:center;flex:1 1 0;min-width:0;min-height:50px}.nav-link.active{background:var(--surface2);color:var(--text);font-weight:600}.nav-link .nav-label{display:none}..header-date{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:9px 13px;font-size:12px;white-space:nowrap}
+.nav-bottom{position:fixed!important;display:flex!important;visibility:visible!important;z-index:999;bottom:0;left:0;right:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));justify-content:center;pointer-events:none}.nav-inner{pointer-events:auto;display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:7px;width:min(100%,620px);min-height:66px;box-shadow:0 8px 30px rgba(50,40,30,.12);justify-content:space-around}.nav-link{border:0;background:transparent;color:var(--muted);padding:12px 8px;border-radius:15px;font-size:0;display:grid;place-items:center;flex:1 1 0;min-width:0;min-height:50px}.nav-link.active{background:var(--surface2);color:var(--text);font-weight:600}.nav-link .nav-label{display:none}.header-date{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 9px;font-size:11px;line-height:1;white-space:nowrap;letter-spacing:.02em}
 .nav-top{display:none;gap:5px;margin:0 auto 20px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:16px;width:max-content;max-width:100%;overflow:auto}.nav-side{display:none}.layout-editorial .card{border-radius:12px;box-shadow:none}.layout-editorial .greeting h2{font-family:Georgia,serif;font-weight:500}.layout-glass .card,.layout-glass .nav-inner,.layout-glass .nav-top{background:color-mix(in srgb,var(--surface) 76%,transparent);backdrop-filter:blur(14px)}
 .layout-glass body{background:var(--bg)}
+
+/* 2.0.6：三種排版採用不同的資訊結構，而不只是改變顏色 */
+.layout-minimal .grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.layout-minimal .card{border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.layout-editorial .grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 26px}
+.layout-editorial .span-8{grid-column:span 4}.layout-editorial .span-7{grid-column:span 4}.layout-editorial .span-6{grid-column:span 3}.layout-editorial .span-5{grid-column:span 3}.layout-editorial .span-4{grid-column:span 2}.layout-editorial .span-12{grid-column:span 6}
+.layout-editorial .card{position:relative;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:22px 8px 24px;box-shadow:none}
+.layout-editorial .card h3{font-family:Georgia,"Noto Sans TC",serif;font-size:17px;letter-spacing:.02em}
+.layout-editorial .section-head{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.layout-editorial .stat{border-radius:4px;background:transparent;border-left:2px solid var(--accent);padding:8px 12px}
+.layout-editorial .stats{gap:14px}
+.layout-editorial .item{padding:15px 4px}
+.layout-glass .app{background:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 42%),radial-gradient(ellipse at 100% 35%,color-mix(in srgb,var(--surface2) 70%,transparent),transparent 38%)}
+.layout-glass .card{background:color-mix(in srgb,var(--surface) 68%,transparent);backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);border:1px solid color-mix(in srgb,var(--line) 72%,transparent);border-radius:28px;box-shadow:0 14px 40px color-mix(in srgb,var(--text) 9%,transparent)}
+.layout-glass .stat{background:color-mix(in srgb,var(--surface2) 58%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);backdrop-filter:blur(12px)}
+.layout-glass .btn,.layout-glass .tab,.layout-glass input,.layout-glass textarea,.layout-glass select{backdrop-filter:blur(12px)}
+#mainApp:not(.home-active) .greeting{display:none}
+@media(max-width:760px){
+ .layout-editorial .grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+ .layout-editorial .span-8,.layout-editorial .span-7,.layout-editorial .span-6,.layout-editorial .span-5,.layout-editorial .span-4,.layout-editorial .span-12{grid-column:span 6}
+ .layout-editorial .card{padding:16px 4px 20px}
+ .layout-glass .card{border-radius:23px}
+}
+
 body.nav-top-mode .nav-bottom,body.nav-side-mode .nav-bottom{display:flex}body.nav-top-mode .nav-top,body.nav-side-mode .nav-side{display:none!important}.side-link{border:0;background:transparent;color:var(--muted);padding:12px;border-radius:13px;text-align:left;min-width:150px}.side-link.active{background:var(--surface2);color:var(--text)}
 .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(35,30,25,.35);z-index:50;align-items:center;justify-content:center;padding:18px}.modal-backdrop.open{display:flex}.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.2)}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h3{margin:0;font-size:19px}.swatches{display:flex;gap:8px;flex-wrap:wrap}.swatch{width:34px;height:34px;border-radius:50%;border:2px solid var(--surface);outline:1px solid var(--line)}.setting-block{padding:15px 0;border-bottom:1px solid var(--line)}.setting-block:last-child{border-bottom:0}
 .auth-wrap{max-width:440px;margin:8vh auto;padding:25px}.auth-wrap .card{padding:25px}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:80;background:var(--text);color:var(--surface);padding:10px 16px;border-radius:99px;font-size:12px;display:none}.toast.show{display:block}
@@ -45,7 +69,7 @@ body.nav-top-mode .nav-bottom,body.nav-side-mode .nav-bottom{display:flex}body.n
     <p class="small muted" id="authMessage" style="margin-top:14px">使用電子郵件與密碼登入。你的資料會保存在個人帳號中。</p>
   </div>
 </div>
-<div id="mainApp" style="display:none">
+<div id="mainApp" class="home-active" style="display:none">
  <div class="app">
   <header class="topbar">
    <div class="brand"><div class="moonmark">☾</div><div><h1>Moonlight</h1><small>把每一天安排得剛剛好</small></div></div>
@@ -133,10 +157,10 @@ function applySettings(){
  renderNav();renderSettings();
 }
 function renderNav(){const host=$("bottomNav");if(!host)return;host.innerHTML="";navItems.forEach(([id,label])=>{const button=document.createElement("button");button.type="button";button.className="nav-link"+(activePage===id?" active":"");button.innerHTML=iconSvg[id]||"";button.setAttribute("aria-label",label);button.setAttribute("title",label);button.onclick=()=>showPage(id);host.appendChild(button)});const bar=host.closest(".nav-bottom");if(bar){bar.style.display="flex";bar.style.visibility="visible"}}
-function showPage(id){activePage=id;document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));renderNav();if(id==="settings")renderSettings();if(id==="calendar")renderCalendar("fullCalendar",true);window.scrollTo({top:0,behavior:"smooth"})}
-function updateHeaderDate(){const el=$("headerTodayDate");if(el)el.textContent=new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"numeric",day:"numeric",weekday:"short"});}
+function showPage(id){activePage=id;$("mainApp").classList.toggle("home-active",id==="home");document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));renderNav();if(id==="settings")renderSettings();if(id==="calendar")renderCalendar("fullCalendar",true);window.scrollTo({top:0,behavior:"smooth"})}
+function updateHeaderDate(){const el=$("headerTodayDate");if(el)el.textContent=new Date().toLocaleDateString("zh-TW",{month:"numeric",day:"numeric"});}
 function renderHome(){
- updateHeaderDate();const t=today();$("headerTodayDate").textContent=new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"numeric",day:"numeric",weekday:"short"});const tasks=data.tasks||[],classes=(data.classes||[]).filter(c=>Number(c.day)===((new Date().getDay()+6)%7)),events=(data.events||[]).filter(e=>e.date===t);
+ updateHeaderDate();const t=today();const tasks=data.tasks||[],classes=(data.classes||[]).filter(c=>Number(c.day)===((new Date().getDay()+6)%7)),events=(data.events||[]).filter(e=>e.date===t);
  $("todayLabel").textContent=new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"});$("todayDate").textContent=dateText(t);$("taskCount").textContent=tasks.filter(x=>!x.done).length;$("classCount").textContent=classes.length;$("eventCount").textContent=events.length;
  $("homeTasks").innerHTML=tasks.filter(x=>!x.done).slice(0,4).map(taskRow).join("")||'<div class="empty">今天沒有待辦事項，享受一點留白吧。</div>';
  $("homeEvents").innerHTML=(data.events||[]).filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4).map(e=>`<div class="item"><div class="item-main"><div class="item-title">${esc(e.title)}</div><div class="item-meta">${dateText(e.date)} ${esc(e.time||"")}</div></div></div>`).join("")||'<div class="empty">目前沒有近期行程。</div>';
