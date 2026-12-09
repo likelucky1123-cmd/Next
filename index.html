@@ -209,7 +209,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 /* =========================================
    5. Refined Button & Control System
-   (All buttons outside bottom nav)
    ========================================= */
 .btn{
   display:inline-flex;
@@ -274,7 +273,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   border-radius:999px;
 }
 
-/* 快速新增按鈕區（首頁） */
 .quick-actions{
   display:grid;
   grid-template-columns:1fr;
@@ -312,7 +310,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .quick-btn .qb-arrow{font-size:14px;opacity:.65}
 
-/* 精巧圖示按鈕（列表編輯、關閉視窗、月曆翻頁） */
 .icon-btn{
   width:32px;height:32px;
   min-width:32px;min-height:32px;
@@ -344,7 +341,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   border-color:color-mix(in srgb,var(--accent) 40%,var(--line));
 }
 
-/* 篩選與星期分頁按鈕列 */
 .tabs{
   display:flex;
   align-items:center;
@@ -379,7 +375,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   box-shadow:var(--shadow-sm);
 }
 
-/* 設定頁專用選擇器（主題網格 & 排版卡片） */
 .choice-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -440,7 +435,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   box-shadow:inset 0 0 0 1px var(--accent);
 }
 
-/* 自訂色彩精巧網格 */
 .color-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -569,8 +563,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
    8. THREE DISTINCT STRUCTURAL LAYOUTS
    ========================================= */
 
-/* --- 排版 A：簡約卡片式 (Minimal Card Grid) ---
-   整齊的 12 欄卡片網格、充裕留白、柔和立體陰影 */
+/* --- 排版 A：簡約卡片式 (Minimal Card Grid) --- */
 body.layout-minimal .grid{
   grid-template-columns:repeat(12,minmax(0,1fr));
   gap:20px;
@@ -588,8 +581,7 @@ body.layout-minimal .stat{
   padding:18px 16px;
 }
 
-/* --- 排版 B：手帳編輯式 (Editorial Magazine) ---
-   雜誌分欄、細線分隔、無卡片框影、襯線編輯文字層次 */
+/* --- 排版 B：手帳編輯式 (Editorial Magazine) --- */
 body.layout-editorial .app{max-width:1080px}
 body.layout-editorial .topbar{
   padding-bottom:16px;
@@ -712,8 +704,7 @@ body.layout-editorial .color-item{border-radius:4px;background:transparent}
 body.layout-editorial .day{border-radius:4px}
 body.layout-editorial .header-date{border-radius:4px;background:transparent}
 
-/* --- 排版 C：輕玻璃質感 (Soft Glassmorphism) ---
-   柔和環境光暈背景、半透明毛玻璃卡片、高光細邊與柔和光影 */
+/* --- 排版 C：輕玻璃質感 (Soft Glassmorphism) --- */
 body.layout-glass{
   background:var(--bg);
   overflow-x:hidden;
@@ -889,10 +880,10 @@ body.layout-glass .modal{
       </div>
     </header>
 
-    <!-- 資料庫連線異常診斷提示條（僅在讀取/寫入失敗時顯示） -->
+    <!-- 資料庫連線異常診斷提示條 -->
     <div class="sync-alert" id="syncAlert" role="alert">
       <div>
-        <strong id="syncAlertTitle">雲端資料尚未連線</strong>
+        <strong id="syncAlertTitle">雲端資料尚未連線（目前使用本機暫存）</strong>
         <span id="syncAlertDetail"></span>
       </div>
       <button class="btn secondary smallbtn" type="button" id="retrySyncBtn">重新連線</button>
@@ -1107,6 +1098,9 @@ const firebaseConfig={
 };
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
+// 自動偵測並切換長輪詢連線，避免 Safari / 行動網路 / 防火牆阻擋 WebChannel 導致 unavailable
+db.settings({ experimentalAutoDetectLongPolling: true });
+
 const $=id=>document.getElementById(id);
 
 const themes={
@@ -1171,6 +1165,18 @@ function today(){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
+function readLocalCache(uid){
+  try{
+    const raw=localStorage.getItem("moonlight_cache_"+uid);
+    return raw?JSON.parse(raw):null;
+  }catch(_){return null}
+}
+function writeLocalCache(uid,payload){
+  try{
+    localStorage.setItem("moonlight_cache_"+uid,JSON.stringify(payload));
+  }catch(_){}
+}
+
 function showSyncError(e){
   const box=$("syncAlert"), detail=$("syncAlertDetail");
   if(!box||!detail)return;
@@ -1179,9 +1185,9 @@ function showSyncError(e){
   if(code==="permission-denied"){
     hint="權限被拒 (permission-denied)：請確認規則是貼在「Firestore Database」（非 Realtime Database），並已點擊發布。";
   }else if(code==="unavailable"||code==="failed-precondition"){
-    hint=`無法連線至資料庫 (${code})：請確認 Firebase 後台已建立「Firestore Database」，或檢查網路／VPN 設定。`;
+    hint="無法連線至 Firestore (unavailable)：請到 Firebase 後台點開左側「Firestore Database」（注意不是 Realtime Database），確認已點擊「建立資料庫」並完成初始化。";
   }else if(code==="not-found"){
-    hint="找不到資料庫 (not-found)：請確認建立的是預設名稱 (default) 的 Firestore Database。";
+    hint="找不到資料庫 (not-found)：請確認在 Firestore Database 建立的是預設資料庫。";
   }else{
     hint=`錯誤代碼：${code}（${e?.message||"請檢查網路與 Firebase 設定"}）`;
   }
@@ -1193,7 +1199,6 @@ function hideSyncError(){
   if(box)box.classList.remove("show");
 }
 
-/* 更新右上角日期：精簡為 月/日，例如 12/8 */
 function updateHeaderDate(){
   const el=$("headerTodayDate");
   if(!el)return;
@@ -1558,6 +1563,7 @@ function saveData(){
   if(!currentUser)return;
   localVersion++;
   const snapshot=JSON.parse(JSON.stringify(data)), uid=currentUser.uid;
+  writeLocalCache(uid,snapshot);
   clearTimeout(saveTimer);
   saveTimer=setTimeout(async()=>{
     if(!currentUser||currentUser.uid!==uid)return;
@@ -1571,7 +1577,6 @@ function saveData(){
     }catch(e){
       console.error(e);
       showSyncError(e);
-      toast(`同步失敗 (${e.code||"error"})`);
     }
   },450);
 }
@@ -1580,6 +1585,17 @@ function startSync(user){
   if(unsubscribe)unsubscribe();
   currentUser=user;
   const uid=user.uid;
+  const cached=readLocalCache(uid);
+  if(cached){
+    data={
+      ...structuredClone(defaultData),...cached,
+      profile:{...defaultData.profile,...(cached.profile||{})},
+      settings:{...defaultData.settings,...(cached.settings||{})}
+    };
+    applySettings();
+    renderAll();
+    if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
+  }
   const docRef=db.collection("users").doc(uid).collection("planner").doc("main");
   docRef.get().then(async snap=>{
     if(!currentUser||currentUser.uid!==uid)return;
@@ -1590,10 +1606,13 @@ function startSync(user){
         profile:{...defaultData.profile,...(remote.profile||{})},
         settings:{...defaultData.settings,...(remote.settings||{})}
       };
-    }else{
+    }else if(!cached){
       data=structuredClone(defaultData);
       await docRef.set(data);
+    }else{
+      await docRef.set(data);
     }
+    writeLocalCache(uid,data);
     hideSyncError();
     applySettings();
     renderAll();
@@ -1607,6 +1626,7 @@ function startSync(user){
         profile:{...defaultData.profile,...(remote.profile||{})},
         settings:{...defaultData.settings,...(remote.settings||{})}
       };
+      writeLocalCache(uid,data);
       hideSyncError();
       applySettings();
       renderAll();
@@ -1617,10 +1637,11 @@ function startSync(user){
     });
   }).catch(e=>{
     console.error(e);
-    applySettings();
-    renderAll();
+    if(!cached){
+      applySettings();
+      renderAll();
+    }
     showSyncError(e);
-    toast(`讀取失敗 (${e.code||"error"})`);
   });
 }
 
