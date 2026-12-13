@@ -1086,6 +1086,7 @@ body.layout-glass .modal{
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 const firebaseConfig={
   apiKey:"AIzaSyAqu46--3G0Z-SqR77x81bAwxLzWuvtG1U",
@@ -1097,9 +1098,9 @@ const firebaseConfig={
   appId:"1:866122912888:web:f9ee6d4cf21b061c7a098d"
 };
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.firestore();
-// 自動偵測並切換長輪詢連線，避免 Safari / 行動網路 / 防火牆阻擋 WebChannel 導致 unavailable
-db.settings({ experimentalAutoDetectLongPolling: true });
+const auth=firebase.auth(), db=firebase.firestore(), rtdb=firebase.database();
+// 強制使用長輪詢連線，避免 Safari / 行動網路 / 防火牆阻擋 WebChannel 導致 unavailable
+db.settings({ experimentalForceLongPolling: true });
 
 const $=id=>document.getElementById(id);
 
@@ -1122,10 +1123,19 @@ const defaultData={
   settings:{theme:"cream",layout:"minimal",nav:"bottom",motion:"260",custom:null}
 };
 
-let data=structuredClone(defaultData),
+function cloneDefault(){
+  return JSON.parse(JSON.stringify(defaultData));
+}
+function genId(){
+  if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
+  return Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+}
+
+let data=cloneDefault(),
     currentUser=null,
     unsubscribe=null,
     saveTimer=null,
+    storageBackend="firestore",
     activePage="home",
     taskFilter="all",
     selectedWeekday=(new Date().getDay()+6)%7,
@@ -1177,17 +1187,17 @@ function writeLocalCache(uid,payload){
   }catch(_){}
 }
 
-function showSyncError(e){
+function showSyncError(e,backend="firestore"){
   const box=$("syncAlert"), detail=$("syncAlertDetail");
   if(!box||!detail)return;
-  const code=e?.code||"unknown";
+  const code=String(e?.code||"unknown");
   let hint="";
-  if(code==="permission-denied"){
-    hint="權限被拒 (permission-denied)：請確認規則是貼在「Firestore Database」（非 Realtime Database），並已點擊發布。";
+  if(backend==="rtdb"&&(code.includes("PERMISSION_DENIED")||code.includes("permission-denied"))){
+    hint='Realtime Database 權限被拒：請到 Firebase 後台「Realtime Database → 規則」，將 users/$uid 的 .read 與 .write 設為 "auth != null && auth.uid === $uid" 並發布。';
+  }else if(code==="permission-denied"){
+    hint="權限被拒 (permission-denied)：請確認規則已貼上並點擊發布。";
   }else if(code==="unavailable"||code==="failed-precondition"){
-    hint="無法連線至 Firestore (unavailable)：請到 Firebase 後台點開左側「Firestore Database」（注意不是 Realtime Database），確認已點擊「建立資料庫」並完成初始化。";
-  }else if(code==="not-found"){
-    hint="找不到資料庫 (not-found)：請確認在 Firestore Database 建立的是預設資料庫。";
+    hint="無法連線至雲端資料庫：請檢查網路連線，或確認 Firebase 後台的資料庫規則已發布。";
   }else{
     hint=`錯誤代碼：${code}（${e?.message||"請檢查網路與 Firebase 設定"}）`;
   }
@@ -1459,7 +1469,7 @@ function editItem(type,id){
 $("editorForm").onsubmit=e=>{
   e.preventDefault();
   const obj=Object.fromEntries(new FormData(e.target).entries());
-  obj.id=editing.id||crypto.randomUUID();
+  obj.id=editing.id||genId();
   if(editing.type==="task"){
     obj.done=editing.id?(data.tasks.find(x=>x.id===editing.id)?.done||false):false;
   }
@@ -1476,88 +1486,18 @@ function closeModal(id){
   $(id).classList.remove("open");
   if(id==="editorModal")resetDeleteBtn();
 }
-
-function renderSettings(){
-  const s=data.settings||defaultData.settings;
-  $("themeChoices").innerHTML=Object.entries(themes).map(([id,t])=>`
-    <button class="choice-pill ${s.theme===id?"active":""}" type="button" onclick="setSetting('theme','${id}')">
-      <span class="theme-dot" style="background:${t.bg};box-shadow:inset -5px 0 0 ${t.accent}"></span>
-      <span>${t.name}</span>
-    </button>`).join("");
-
-  $("layoutChoices").innerHTML=layoutDefs.map(([id,title,desc])=>`
-    <button class="layout-option ${s.layout===id?"active":""}" type="button" onclick="setSetting('layout','${id}')">
-      <strong>${title}</strong>
-      <span>${desc}</span>
-    </button>`).join("");
-
-  $("motionSelect").value=String(s.motion??260);
-  const base=themes[s.theme]||themes.cream, c=s.custom||{};
-  $("customBg").value=c.bg||base.bg;
-  $("customSurface").value=c.surface||base.surface;
-  $("customText").value=c.text||base.text;
-  $("customAccent").value=c.accent||base.accent;
-}
-
-function setSetting(k,v){
-  data.settings[k]=v;
-  if(k==="theme")data.settings.custom=null;
-  applySettings();
-  saveData();
-}
-
-["customBg","customSurface","customText","customAccent"].forEach(id=>{
-  $(id).addEventListener("input",()=>{
-    const c=data.settings.custom||(data.settings.custom={});
-    c[{customBg:"bg",customSurface:"surface",customText:"text",customAccent:"accent"}[id]]=$(id).value;
-    applySettings();
-    saveData();
-  });
-});
-
-$("motionSelect").onchange=e=>{data.settings.motion=e.target.value;applySettings();saveData()};
-$("resetColors").onclick=()=>{data.settings.custom=null;applySettings();saveData();toast("已重設為預設主題色")};
-
-$("accountBtn").onclick=()=>{
-  $("nickname").value=data.profile.nickname||"";
-  $("accountEmail").textContent=currentUser?.email||"";
-  if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
-  $("accountModal").classList.add("open");
-};
-$("saveAccount").onclick=()=>{
-  data.profile.nickname=$("nickname").value.trim();
-  saveData();
-  closeModal("accountModal");
-  toast("個人資料已儲存");
-};
-$("avatarFile").onchange=e=>{
-  const f=e.target.files[0];
-  if(!f)return;
-  if(f.size>3*1024*1024){toast("圖片請小於 3 MB");return}
-  const reader=new FileReader();
-  reader.onload=()=>{
-    const img=new Image();
-    img.onload=()=>{
-      const c=document.createElement("canvas"),scale=Math.min(1,256/Math.max(img.width,img.height));
-      c.width=img.width*scale;c.height=img.height*scale;
-      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      data.profile.avatar=c.toDataURL("image/jpeg",.75);
-      $("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
-      saveData();
-    };
-    img.src=reader.result;
+function normalizeRemote(remote){
+  const safe=remote&&typeof remote==="object"?remote:{};
+  return {
+    ...cloneDefault(),
+    ...safe,
+    tasks:Array.isArray(safe.tasks)?safe.tasks:[],
+    classes:Array.isArray(safe.classes)?safe.classes:[],
+    events:Array.isArray(safe.events)?safe.events:[],
+    profile:{...defaultData.profile,...(safe.profile||{})},
+    settings:{...defaultData.settings,...(safe.settings||{})}
   };
-  reader.readAsDataURL(f);
-};
-$("logoutBtn").onclick=()=>auth.signOut();
-
-document.querySelectorAll("[data-taskfilter]").forEach(b=>{
-  b.onclick=()=>{
-    taskFilter=b.dataset.taskfilter;
-    document.querySelectorAll("[data-taskfilter]").forEach(x=>x.classList.toggle("active",x===b));
-    renderTasks();
-  };
-});
+}
 
 function saveData(){
   if(!currentUser)return;
@@ -1567,6 +1507,20 @@ function saveData(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(async()=>{
     if(!currentUser||currentUser.uid!==uid)return;
+    if(storageBackend==="rtdb"){
+      try{
+        await rtdb.ref(`users/${uid}/planner/main`).set({
+          ...snapshot,
+          updatedAt:Date.now()
+        });
+        remoteVersion=localVersion;
+        hideSyncError();
+      }catch(e){
+        console.error(e);
+        showSyncError(e,"rtdb");
+      }
+      return;
+    }
     try{
       await db.collection("users").doc(uid).collection("planner").doc("main").set({
         ...snapshot,
@@ -1575,39 +1529,94 @@ function saveData(){
       remoteVersion=localVersion;
       hideSyncError();
     }catch(e){
+      const code=String(e?.code||"");
+      if(code==="unavailable"||code==="failed-precondition"||code==="not-found"){
+        storageBackend="rtdb";
+        try{
+          await rtdb.ref(`users/${uid}/planner/main`).set({
+            ...snapshot,
+            updatedAt:Date.now()
+          });
+          remoteVersion=localVersion;
+          hideSyncError();
+          return;
+        }catch(rtdbErr){
+          console.error(rtdbErr);
+          showSyncError(rtdbErr,"rtdb");
+          return;
+        }
+      }
       console.error(e);
-      showSyncError(e);
+      showSyncError(e,"firestore");
     }
-  },450);
+  },50);
+}
+
+function connectRealtimeDb(uid,cached){
+  storageBackend="rtdb";
+  const rtdbRef=rtdb.ref(`users/${uid}/planner/main`);
+  rtdbRef.once("value").then(async snap=>{
+    if(!currentUser||currentUser.uid!==uid)return;
+    if(snap.exists()){
+      data=normalizeRemote(snap.val());
+    }else if(!cached){
+      data=cloneDefault();
+      await rtdbRef.set({...data,updatedAt:Date.now()});
+    }else{
+      await rtdbRef.set({...data,updatedAt:Date.now()});
+    }
+    writeLocalCache(uid,data);
+    hideSyncError();
+    applySettings();
+    renderAll();
+    if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
+
+    const onVal=s=>{
+      if(!currentUser||currentUser.uid!==uid||!s.exists())return;
+      if(remoteVersion>=localVersion&&localVersion>0)return;
+      data=normalizeRemote(s.val());
+      writeLocalCache(uid,data);
+      hideSyncError();
+      applySettings();
+      renderAll();
+      if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
+    };
+    const onErr=err=>{
+      console.error(err);
+      showSyncError(err,"rtdb");
+    };
+    rtdbRef.on("value",onVal,onErr);
+    unsubscribe=()=>rtdbRef.off("value",onVal);
+  }).catch(err=>{
+    console.error(err);
+    if(!cached){
+      applySettings();
+      renderAll();
+    }
+    showSyncError(err,"rtdb");
+  });
 }
 
 function startSync(user){
-  if(unsubscribe)unsubscribe();
+  if(typeof unsubscribe==="function"){unsubscribe();unsubscribe=null;}
   currentUser=user;
+  storageBackend="firestore";
   const uid=user.uid;
   const cached=readLocalCache(uid);
   if(cached){
-    data={
-      ...structuredClone(defaultData),...cached,
-      profile:{...defaultData.profile,...(cached.profile||{})},
-      settings:{...defaultData.settings,...(cached.settings||{})}
-    };
+    data=normalizeRemote(cached);
     applySettings();
     renderAll();
     if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
   }
   const docRef=db.collection("users").doc(uid).collection("planner").doc("main");
-  docRef.get().then(async snap=>{
+  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Firestore 連線逾時"}),4500));
+  Promise.race([docRef.get(),timeout]).then(async snap=>{
     if(!currentUser||currentUser.uid!==uid)return;
     if(snap.exists){
-      const remote=snap.data();
-      data={
-        ...structuredClone(defaultData),...remote,
-        profile:{...defaultData.profile,...(remote.profile||{})},
-        settings:{...defaultData.settings,...(remote.settings||{})}
-      };
+      data=normalizeRemote(snap.data());
     }else if(!cached){
-      data=structuredClone(defaultData);
+      data=cloneDefault();
       await docRef.set(data);
     }else{
       await docRef.set(data);
@@ -1621,11 +1630,7 @@ function startSync(user){
       if(!currentUser||currentUser.uid!==uid||!s.exists)return;
       const remote=s.data();
       if(remote.updatedAt&&remoteVersion>=localVersion)return;
-      data={
-        ...structuredClone(defaultData),...remote,
-        profile:{...defaultData.profile,...(remote.profile||{})},
-        settings:{...defaultData.settings,...(remote.settings||{})}
-      };
+      data=normalizeRemote(remote);
       writeLocalCache(uid,data);
       hideSyncError();
       applySettings();
@@ -1633,15 +1638,20 @@ function startSync(user){
       if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
     },err=>{
       console.error(err);
-      showSyncError(err);
+      showSyncError(err,"firestore");
     });
   }).catch(e=>{
+    const code=String(e?.code||"");
+    if(code==="unavailable"||code==="failed-precondition"||code==="not-found"){
+      connectRealtimeDb(uid,cached);
+      return;
+    }
     console.error(e);
     if(!cached){
       applySettings();
       renderAll();
     }
-    showSyncError(e);
+    showSyncError(e,"firestore");
   });
 }
 
