@@ -233,6 +233,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
 .btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6;pointer-events:none}
 
 .btn.secondary{
   background:var(--surface2);
@@ -367,13 +368,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .tab:hover{
   color:var(--text);
-  border-color:color-mix(in srgb,var(--accent) 40%,var(--line));
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
 }
 .tab.active{
-  background:var(--accent);
-  color:var(--accentText);
+  background:color-mix(in srgb,var(--accent) 20%,var(--surface2));
+  color:var(--text);
   border-color:var(--accent);
-  box-shadow:var(--shadow-sm);
+  font-weight:600;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent);
 }
 
 .choice-grid{
@@ -461,6 +463,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .color-item input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
 .color-item input[type="color"]::-webkit-color-swatch{border:0;border-radius:5px}
+
+/* 自訂檔案選擇列（選擇檔案按鈕＋後方顯示檔名） */
+.file-picker{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--bg);
+  transition:border-color .18s ease,background .18s ease;
+}
+.file-name{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.file-name.selected{
+  color:var(--text);
+  font-weight:500;
+}
 
 /* =========================================
    6. List Items, Forms & Calendar
@@ -699,9 +725,15 @@ body.layout-editorial .quick-btn.primary{
   border-color:var(--text);
 }
 body.layout-editorial .tab{border-radius:4px;background:transparent}
+body.layout-editorial .tab.active{
+  background:color-mix(in srgb,var(--accent) 20%,var(--surface2));
+  color:var(--text);
+  border-color:var(--accent);
+}
 body.layout-editorial .choice-pill,
 body.layout-editorial .layout-option,
-body.layout-editorial .color-item{border-radius:4px;background:transparent}
+body.layout-editorial .color-item,
+body.layout-editorial .file-picker{border-radius:4px;background:transparent}
 body.layout-editorial .day{border-radius:4px}
 body.layout-editorial .header-date{border-radius:4px;background:transparent}
 
@@ -757,6 +789,7 @@ body.layout-glass .quick-btn:not(.primary),
 body.layout-glass .choice-pill,
 body.layout-glass .layout-option,
 body.layout-glass .color-item,
+body.layout-glass .file-picker,
 body.layout-glass input,
 body.layout-glass textarea,
 body.layout-glass select{
@@ -764,6 +797,11 @@ body.layout-glass select{
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
   border-color:color-mix(in srgb,#ffffff 40%,var(--line));
+}
+body.layout-glass .tab.active{
+  background:color-mix(in srgb,var(--accent) 24%,color-mix(in srgb,var(--surface) 78%,transparent));
+  color:var(--text);
+  border-color:var(--accent);
 }
 body.layout-glass .btn{border-radius:999px}
 body.layout-glass .quick-btn{border-radius:18px}
@@ -1073,7 +1111,14 @@ body.layout-glass .modal{
       <button class="icon-btn" type="button" onclick="closeModal('accountModal')" aria-label="關閉">✕</button>
     </div>
     <div class="field"><label for="nickname">暱稱</label><input id="nickname" placeholder="輸入你的暱稱"></div>
-    <div class="field"><label for="avatarFile">頭像圖片</label><input id="avatarFile" type="file" accept="image/*"></div>
+    <div class="field">
+      <label for="avatarFile">頭像圖片</label>
+      <div class="file-picker">
+        <button class="btn secondary smallbtn" type="button" id="avatarPickBtn">選擇檔案</button>
+        <span class="file-name muted small" id="avatarFileName">尚未選擇檔案</span>
+        <input id="avatarFile" type="file" accept="image/*" hidden>
+      </div>
+    </div>
     <div class="small muted" id="accountEmail" style="margin-bottom:4px"></div>
     <div class="modal-actions">
       <button class="btn danger" type="button" id="logoutBtn">登出</button>
@@ -1150,7 +1195,10 @@ let data=cloneDefault(),
     editing=null,
     localVersion=0,
     pendingWrites=0,
-    deleteConfirmTimer=null;
+    deleteConfirmTimer=null,
+    pendingAvatarDataUrl=null,
+    avatarProcessingPromise=null,
+    avatarSelectSeq=0;
 
 const iconSvg={
   home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg>',
@@ -1252,6 +1300,20 @@ function renderAvatarBtn(){
     btn.innerHTML=`<img src="${av}" alt="個人頭像">`;
   }else{
     btn.textContent="✦";
+  }
+}
+
+function resetPendingAvatar(){
+  avatarSelectSeq++;
+  pendingAvatarDataUrl=null;
+  avatarProcessingPromise=null;
+  const input=$("avatarFile");
+  if(input)input.value="";
+  const nameEl=$("avatarFileName");
+  if(nameEl){
+    nameEl.textContent="尚未選擇檔案";
+    nameEl.classList.remove("selected");
+    nameEl.removeAttribute("title");
   }
 }
 
@@ -1570,6 +1632,7 @@ $("editorForm").onsubmit=e=>{
 function closeModal(id){
   $(id)?.classList.remove("open");
   if(id==="editorModal")resetDeleteBtn();
+  if(id==="accountModal")resetPendingAvatar();
 }
 
 // 點擊彈窗背景或按下 Esc 關閉視窗
@@ -1619,43 +1682,89 @@ document.querySelectorAll("[data-taskfilter]").forEach(btn=>{
   });
 });
 
-// 右上角個人帳號與頭像
+// 右上角個人帳號與頭像（先顯示檔名，按「儲存資料」才更新頭像）
 $("accountBtn").addEventListener("click",()=>{
   $("nickname").value=data?.profile?.nickname||"";
   $("accountEmail").textContent=currentUser?.email||"";
+  resetPendingAvatar();
   $("accountModal").classList.add("open");
 });
-$("saveAccount").addEventListener("click",()=>{
-  if(!data.profile)data.profile={nickname:"",avatar:""};
-  data.profile.nickname=$("nickname").value.trim();
-  saveData(true);
-  closeModal("accountModal");
-  toast("個人資料已儲存");
-});
+
+$("avatarPickBtn")?.addEventListener("click",()=>$("avatarFile")?.click());
+
 $("avatarFile").addEventListener("change",e=>{
   const f=e.target.files?.[0];
-  e.target.value="";
   if(!f)return;
-  if(f.size>3*1024*1024){toast("圖片請小於 3 MB");return;}
-  const reader=new FileReader();
-  reader.onload=()=>{
-    const img=new Image();
-    img.onload=()=>{
-      const c=document.createElement("canvas");
-      const scale=Math.min(1,256/Math.max(img.width,img.height));
-      c.width=Math.round(img.width*scale);
-      c.height=Math.round(img.height*scale);
-      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      if(!data.profile)data.profile={nickname:"",avatar:""};
-      data.profile.avatar=c.toDataURL("image/jpeg",.75);
-      renderAvatarBtn();
-      saveData(true);
-      toast("頭像已更新");
+  if(f.size>3*1024*1024){
+    toast("圖片請小於 3 MB");
+    e.target.value="";
+    return;
+  }
+  if(f.type&&!f.type.startsWith("image/")){
+    toast("請選擇圖片檔案");
+    e.target.value="";
+    return;
+  }
+  const seq=++avatarSelectSeq;
+  pendingAvatarDataUrl=null;
+  const nameEl=$("avatarFileName");
+  if(nameEl){
+    nameEl.textContent=f.name;
+    nameEl.classList.add("selected");
+    nameEl.title=f.name;
+  }
+  avatarProcessingPromise=new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onerror=()=>{
+      if(seq===avatarSelectSeq){resetPendingAvatar();toast("讀取圖片失敗，請重新選擇");}
+      resolve(null);
     };
-    img.src=reader.result;
-  };
-  reader.readAsDataURL(f);
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>{
+        if(seq===avatarSelectSeq){resetPendingAvatar();toast("無法解析此圖片檔案");}
+        resolve(null);
+      };
+      img.onload=()=>{
+        const c=document.createElement("canvas");
+        const scale=Math.min(1,256/Math.max(img.width,img.height));
+        c.width=Math.round(img.width*scale);
+        c.height=Math.round(img.height*scale);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        const url=c.toDataURL("image/jpeg",.75);
+        if(seq===avatarSelectSeq){
+          pendingAvatarDataUrl=url;
+        }
+        resolve(url);
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
 });
+
+$("saveAccount").addEventListener("click",async()=>{
+  const saveBtn=$("saveAccount");
+  if(saveBtn)saveBtn.disabled=true;
+  try{
+    if(avatarProcessingPromise){
+      await avatarProcessingPromise;
+    }
+    if(!data.profile)data.profile={nickname:"",avatar:""};
+    data.profile.nickname=$("nickname").value.trim();
+    const updatedAvatar=Boolean(pendingAvatarDataUrl);
+    if(pendingAvatarDataUrl){
+      data.profile.avatar=pendingAvatarDataUrl;
+      renderAvatarBtn();
+    }
+    saveData(true);
+    closeModal("accountModal");
+    toast(updatedAvatar?"個人資料與頭像已更新":"個人資料已儲存");
+  }finally{
+    if(saveBtn)saveBtn.disabled=false;
+  }
+});
+
 $("logoutBtn").addEventListener("click",()=>{
   closeModal("accountModal");
   auth.signOut();
