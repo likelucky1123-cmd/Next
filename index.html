@@ -11,6 +11,15 @@
 <link rel="icon" type="image/jpeg" href="./IMG_9402.jpeg">
 <link rel="apple-touch-icon" href="./IMG_9402.jpeg">
 <link rel="manifest" href="manifest.json">
+<!-- 預先建立 Firebase 與字體連線，加快雲端驗證與同步啟動速度 -->
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://sylvia-1123-default-rtdb.firebaseio.com" crossorigin>
+<link rel="dns-prefetch" href="https://www.gstatic.com">
+<link rel="dns-prefetch" href="https://firestore.googleapis.com">
+<link rel="dns-prefetch" href="https://sylvia-1123-default-rtdb.firebaseio.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
@@ -71,18 +80,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   gap:14px;
   margin-bottom:24px;
 }
-.brand{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex-shrink:1}
 .moonmark{
   width:40px;height:40px;border-radius:14px;
   background:var(--surface2);
   display:grid;place-items:center;
   font-size:19px;flex-shrink:0;
 }
-.brand h1{font-size:19px;letter-spacing:.04em;margin:0;font-weight:600}
-.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em;margin-top:2px}
+.brand h1{font-size:19px;letter-spacing:.04em;margin:0;font-weight:600;white-space:nowrap}
+.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em;margin-top:2px;white-space:nowrap}
 #mainApp:not(.home-active) .brand small{display:none}
 
-.top-actions{display:flex;gap:8px;align-items:center}
+.top-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
 
 /* 右上角精巧日期膠囊（僅顯示月/日，如 12/8） */
 .header-date{
@@ -103,6 +112,34 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   font-variant-numeric:tabular-nums;
 }
 
+/* 頭像旁用戶名＋頭像整合點擊按鈕（不額外增加邊框或背景干擾） */
+.header-user{
+  appearance:none;-webkit-appearance:none;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:0;
+  margin:0;
+  border:0;
+  background:transparent;
+  color:var(--text);
+  border-radius:999px;
+  flex-shrink:0;
+  transition:opacity .16s ease;
+}
+.header-user:hover .avatar{transform:scale(1.04);border-color:var(--accent)}
+.header-user:hover .header-username{color:var(--accent)}
+.header-username{
+  font-size:13px;
+  font-weight:500;
+  color:var(--text);
+  max-width:130px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  transition:color .16s ease;
+}
+
 .avatar{
   appearance:none;-webkit-appearance:none;
   padding:0;margin:0;
@@ -116,7 +153,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   isolation:isolate;
   transition:transform .18s ease,border-color .18s ease;
 }
-.avatar:hover{transform:scale(1.04);border-color:var(--accent)}
 .avatar img{
   display:block;width:100%;height:100%;
   aspect-ratio:1/1;object-fit:cover;object-position:center;
@@ -378,6 +414,81 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent);
 }
 
+/* 課表週次切換列 */
+.week-nav{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+}
+.week-label-btn{
+  flex:1;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+  min-height:36px;
+  padding:6px 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--text);
+  transition:background .16s ease,border-color .16s ease;
+}
+.week-label-btn:hover{
+  background:var(--surface2);
+  border-color:color-mix(in srgb,var(--accent) 40%,var(--line));
+}
+.week-label-btn strong{font-size:14px;font-weight:600;white-space:nowrap}
+.week-label-btn span{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* 課表一排顯示的 7 天選擇按鈕 */
+.weekday-tabs{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:5px;
+  flex-wrap:nowrap;
+}
+.weekday-tabs .tab{
+  position:relative;
+  width:100%;
+  height:auto;
+  min-height:46px;
+  padding:6px 2px;
+  flex-direction:column;
+  gap:3px;
+  text-align:center;
+  min-width:0;
+}
+.weekday-tabs .wd-name{
+  font-size:12.5px;
+  font-weight:600;
+  line-height:1;
+}
+.weekday-tabs .wd-date{
+  font-size:10px;
+  color:var(--muted);
+  line-height:1;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.weekday-tabs .tab.active .wd-date{
+  color:var(--text);
+  opacity:.82;
+}
+.weekday-tabs .tab.is-today:not(.active)::after{
+  content:"";
+  position:absolute;
+  bottom:3px;
+  left:calc(50% - 2px);
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:var(--accent);
+}
+
 .choice-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -607,6 +718,7 @@ body.layout-minimal .stat{
   border-radius:18px;
   padding:18px 16px;
 }
+body.layout-minimal .weekday-tabs .tab{border-radius:14px}
 
 /* --- 排版 B：手帳編輯式 (Editorial Magazine) --- */
 body.layout-editorial .app{max-width:1080px}
@@ -730,6 +842,7 @@ body.layout-editorial .tab.active{
   color:var(--text);
   border-color:var(--accent);
 }
+body.layout-editorial .week-label-btn{border-radius:4px;background:transparent}
 body.layout-editorial .choice-pill,
 body.layout-editorial .layout-option,
 body.layout-editorial .color-item,
@@ -785,6 +898,7 @@ body.layout-glass .stat{
 body.layout-glass .moonmark,
 body.layout-glass .header-date,
 body.layout-glass .tab,
+body.layout-glass .week-label-btn,
 body.layout-glass .quick-btn:not(.primary),
 body.layout-glass .choice-pill,
 body.layout-glass .layout-option,
@@ -798,6 +912,7 @@ body.layout-glass select{
   -webkit-backdrop-filter:blur(14px);
   border-color:color-mix(in srgb,#ffffff 40%,var(--line));
 }
+body.layout-glass .weekday-tabs .tab{border-radius:14px}
 body.layout-glass .tab.active{
   background:color-mix(in srgb,var(--accent) 24%,color-mix(in srgb,var(--surface) 78%,transparent));
   color:var(--text);
@@ -872,7 +987,15 @@ body.layout-glass .modal{
   .card,body.layout-minimal .card,body.layout-glass .card{padding:18px;border-radius:20px}
   body.layout-editorial .card{padding:16px 0 6px;border-radius:0}
   .greeting h2{font-size:27px}
-  .topbar{margin-bottom:18px}
+  .topbar{margin-bottom:18px;gap:10px}
+  .brand{gap:10px}
+  .top-actions{gap:6px}
+  .header-user{gap:6px}
+  .header-username{max-width:82px;font-size:12.5px}
+  .weekday-tabs{gap:4px}
+  .weekday-tabs .tab{min-height:44px;padding:5px 1px}
+  .weekday-tabs .wd-name{font-size:12px}
+  .weekday-tabs .wd-date{font-size:9.5px}
   .quick-actions{grid-template-columns:1fr 1fr}
   .quick-btn{height:42px;padding:0 12px;font-size:13px}
   .quick-btn .qb-arrow{display:none}
@@ -880,6 +1003,12 @@ body.layout-glass .modal{
   .nav-inner{width:100%;min-height:66px;gap:4px;padding:6px}
   .nav-link{height:52px;min-height:52px}
   .nav-link svg{width:21px;height:21px}
+}
+@media(max-width:400px){
+  .moonmark{width:36px;height:36px;border-radius:12px;font-size:17px}
+  .brand h1{font-size:17px}
+  .header-username{max-width:64px;font-size:12px}
+  .avatar{width:35px;height:35px;min-width:35px;flex-basis:35px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -915,7 +1044,10 @@ body.layout-glass .modal{
       </div>
       <div class="top-actions">
         <div class="header-date" id="headerTodayDate"></div>
-        <button class="avatar" id="accountBtn" type="button" title="帳號設定" aria-label="帳號設定">✦</button>
+        <button class="header-user" id="headerUserBtn" type="button" title="編輯用戶名與頭像" aria-label="編輯用戶名與頭像">
+          <span class="header-username" id="headerUsername"></span>
+          <span class="avatar" id="accountBtn" aria-hidden="true">✦</span>
+        </button>
       </div>
     </header>
 
@@ -990,27 +1122,36 @@ body.layout-glass .modal{
         </div>
       </section>
 
-      <!-- 2. 待辦事項 -->
+      <!-- 2. 待辦事項（精簡為「作業」「報告」「考試」三個按鈕；預設與取消選取時保留顯示所有項目） -->
       <section class="page" id="page-tasks">
         <div class="section-head">
           <h2>待辦事項</h2>
           <button class="btn" type="button" onclick="openEditor('task')">＋ 新增待辦</button>
         </div>
-        <div class="tabs">
-          <button class="tab active" type="button" data-taskfilter="all">全部</button>
-          <button class="tab" type="button" data-taskfilter="open">未完成</button>
-          <button class="tab" type="button" data-taskfilter="done">已完成</button>
+        <div class="tabs" id="taskFilterTabs">
+          <button class="tab" type="button" data-taskfilter="作業" aria-pressed="false">作業</button>
+          <button class="tab" type="button" data-taskfilter="報告" aria-pressed="false">報告</button>
+          <button class="tab" type="button" data-taskfilter="考試" aria-pressed="false">考試</button>
         </div>
         <div class="card"><div id="taskList"></div></div>
       </section>
 
-      <!-- 3. 課程表 -->
+      <!-- 3. 課程表（支援切換學期週次與獨立課表，七天按鈕固定單排顯示） -->
       <section class="page" id="page-timetable">
         <div class="section-head">
           <h2>課程表</h2>
           <button class="btn" type="button" onclick="openEditor('class')">＋ 新增課程</button>
         </div>
-        <div class="tabs" id="weekdayTabs"></div>
+        <div class="week-nav">
+          <button class="icon-btn bordered" type="button" id="prevWeekBtn" aria-label="上一週">‹</button>
+          <button class="week-label-btn" type="button" id="weekLabelBtn" title="設定學期第 1 週起始日或跳轉週次">
+            <strong id="weekTitle"></strong>
+            <span id="weekRange"></span>
+          </button>
+          <button class="icon-btn bordered" type="button" id="nextWeekBtn" aria-label="下一週">›</button>
+          <button class="btn secondary smallbtn" type="button" id="thisWeekBtn" style="display:none">本週</button>
+        </div>
+        <div class="tabs weekday-tabs" id="weekdayTabs"></div>
         <div class="card"><div id="classList"></div></div>
       </section>
 
@@ -1103,6 +1244,32 @@ body.layout-glass .modal{
   </div>
 </div>
 
+<!-- 課表週次設定與快速跳轉視窗 -->
+<div class="modal-backdrop" id="weekModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>學期週次設定</h3>
+      <button class="icon-btn" type="button" onclick="closeModal('weekModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="field">
+      <label for="semesterStartInput">第 1 週起始日期（自動對齊該週星期一）</label>
+      <input id="semesterStartInput" type="date">
+      <div class="small muted" style="margin-top:6px">調整後，課表上方的「第幾週」將依此日期自動計算。</div>
+    </div>
+    <div class="field" style="padding-top:12px;border-top:1px solid var(--line)">
+      <label for="jumpWeekInput">快速跳轉到指定學期週次</label>
+      <div class="row">
+        <input id="jumpWeekInput" type="number" min="1" max="52" placeholder="輸入週次，例如：10">
+        <button class="btn secondary" type="button" id="jumpWeekBtn">跳轉</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" type="button" id="modalThisWeekBtn">回到本週</button>
+      <button class="btn" type="button" id="saveSemesterStartBtn">儲存設定</button>
+    </div>
+  </div>
+</div>
+
 <!-- 個人帳號視窗 -->
 <div class="modal-backdrop" id="accountModal">
   <div class="modal">
@@ -1110,7 +1277,7 @@ body.layout-glass .modal{
       <h3>個人帳號</h3>
       <button class="icon-btn" type="button" onclick="closeModal('accountModal')" aria-label="關閉">✕</button>
     </div>
-    <div class="field"><label for="nickname">暱稱</label><input id="nickname" placeholder="輸入你的暱稱"></div>
+    <div class="field"><label for="nickname">用戶名</label><input id="nickname" placeholder="輸入你想顯示的用戶名" maxlength="30"></div>
     <div class="field">
       <label for="avatarFile">頭像圖片</label>
       <div class="file-picker">
@@ -1145,7 +1312,11 @@ const firebaseConfig={
 };
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore(), rtdb=firebase.database();
-try{ db.settings({ experimentalForceLongPolling: true }); }catch(_){}
+
+// 移除強制 Long Polling，改用自動偵測以啟用較快的原生即時連線通道
+try{ db.settings({ experimentalAutoDetectLongPolling: true }); }catch(_){}
+// 啟用 Firestore 本機 IndexedDB 離線快取，加快重複開啟與資料讀取速度
+try{ db.enablePersistence({ synchronizeTabs: true }).catch(()=>{}); }catch(_){}
 
 const $=id=>document.getElementById(id);
 
@@ -1162,10 +1333,12 @@ const layoutDefs=[
   ["glass","輕玻璃質感","半透明毛玻璃卡片、模糊背景與柔和光影"]
 ];
 
+const TASK_CATEGORIES=["作業","報告","考試"];
+
 const defaultData={
   tasks:[],classes:[],events:[],
   profile:{nickname:"",avatar:""},
-  settings:{theme:"cream",layout:"minimal",nav:"bottom",motion:"260",custom:null},
+  settings:{theme:"cream",layout:"minimal",nav:"bottom",motion:"260",custom:null,semesterStart:""},
   updatedAt:0
 };
 
@@ -1176,19 +1349,104 @@ function genId(){
   if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
   return Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 }
-function today(){
-  const d=new Date();
+
+/* =========================================
+   日期與學期週次工具函式（使用本機時區避免跨日誤差）
+   ========================================= */
+function formatDateKey(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function parseDateKey(ds){
+  const [y,m,d]=String(ds||"").split("-").map(Number);
+  if(!y||!m||!d)return new Date();
+  return new Date(y,m-1,d);
+}
+function today(){
+  return formatDateKey(new Date());
+}
+function getWeekStart(dateObj){
+  const d=new Date(dateObj.getFullYear(),dateObj.getMonth(),dateObj.getDate());
+  const offset=(d.getDay()+6)%7; // 0 = 星期一 ... 6 = 星期日
+  d.setDate(d.getDate()-offset);
+  return d;
+}
+function addDays(dateObj,n){
+  const d=new Date(dateObj.getFullYear(),dateObj.getMonth(),dateObj.getDate());
+  d.setDate(d.getDate()+n);
+  return d;
+}
+function getCurrentWeekKey(){
+  return formatDateKey(getWeekStart(new Date()));
+}
+function shortMD(dateObj){
+  return `${dateObj.getMonth()+1}/${dateObj.getDate()}`;
+}
+function mdText(dateObj){
+  return `${dateObj.getMonth()+1}月${dateObj.getDate()}日`;
+}
+function diffWeeksBetween(startKey,targetKey){
+  const [sy,sm,sd]=startKey.split("-").map(Number);
+  const [ty,tm,td]=targetKey.split("-").map(Number);
+  const diffDays=Math.round((Date.UTC(ty,tm-1,td)-Date.UTC(sy,sm-1,sd))/86400000);
+  return Math.floor(diffDays/7);
+}
+// 若使用者尚未手動設定學期第 1 週起始日，依月份推算預設起始週一
+function getDefaultSemesterStart(refDate=new Date()){
+  const y=refDate.getFullYear();
+  const m=refDate.getMonth()+1;
+  let anchor;
+  if(m>=8){
+    anchor=new Date(y,8,1); // 上學期：9 月第一個星期一
+  }else if(m===1){
+    anchor=new Date(y-1,8,1); // 1 月仍屬於前一年度上學期
+  }else{
+    anchor=new Date(y,1,16); // 下學期：2 月中旬後的星期一
+  }
+  const day=anchor.getDay();
+  if(day!==1)anchor.setDate(anchor.getDate()+((8-day)%7));
+  return formatDateKey(anchor);
+}
+function getSemesterStartKey(){
+  const saved=data?.settings?.semesterStart;
+  if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved)){
+    return formatDateKey(getWeekStart(parseDateKey(saved)));
+  }
+  return getDefaultSemesterStart(new Date());
+}
+function getWeekInfo(wk){
+  const start=getWeekStart(parseDateKey(wk));
+  const end=addDays(start,6);
+  const semStart=getSemesterStartKey();
+  const diff=diffWeeksBetween(semStart,formatDateKey(start));
+  const title=diff>=0?`第 ${diff+1} 週`:`開學前 ${Math.abs(diff)} 週`;
+  const range=`${mdText(start)} – ${mdText(end)}`;
+  return {weekKey:formatDateKey(start),start,end,diff,weekNum:diff+1,title,range};
+}
+function getWeekdayLabelWithDate(wk,dayIdx){
+  const d=addDays(getWeekStart(parseDateKey(wk)),Number(dayIdx));
+  return `${days[Number(dayIdx)]}（${shortMD(d)}）`;
+}
+// 將舊版未標記 weekKey 的課程固定歸入本週，避免跨週後資料跑位
+function migrateLegacyClasses(target){
+  const currentWk=getCurrentWeekKey();
+  let changed=false;
+  target.classes=(target.classes||[]).map(c=>{
+    if(!c||c.weekKey)return c;
+    changed=true;
+    return {...c,weekKey:currentWk};
+  });
+  return changed;
 }
 
 let data=cloneDefault(),
     currentUser=null,
     unsubscribe=null,
-    saveTimer=null,
+    syncFallbackTimer=null,
     storageBackend="firestore",
     cloudReady=false,
     activePage="home",
-    taskFilter="all",
+    taskFilter=null, // null 代表不篩選（顯示全部，包含舊分類項目）
+    selectedWeekKey=getCurrentWeekKey(),
     selectedWeekday=(new Date().getDay()+6)%7,
     calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),
     selectedDate=today(),
@@ -1210,6 +1468,7 @@ const iconSvg={
 };
 const navItems=[["home","首頁"],["tasks","待辦"],["timetable","課表"],["events","行程"],["calendar","月曆"],["settings","設定"]];
 const days=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
+const shortDays=["一","二","三","四","五","六","日"];
 
 let toastTimer=null;
 function toast(s){
@@ -1225,9 +1484,12 @@ function esc(s=""){
 }
 function dateText(d){
   if(!d)return "";
-  return new Date(d+"T00:00:00").toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"short"});
+  return parseDateKey(d).toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"short"});
 }
 
+/* =========================================
+   本機快取與偏好資料庫記憶
+   ========================================= */
 function readLocalCache(uid){
   try{
     const raw=localStorage.getItem("moonlight_cache_"+uid);
@@ -1248,6 +1510,18 @@ function setLocalDirty(uid,dirty){
     else localStorage.removeItem("moonlight_dirty_"+uid);
   }catch(_){}
 }
+function readBackendPref(uid){
+  try{
+    const v=localStorage.getItem("moonlight_backend_"+uid);
+    return (v==="firestore"||v==="rtdb")?v:null;
+  }catch(_){return null}
+}
+function saveBackendPref(uid,backend){
+  try{ localStorage.setItem("moonlight_backend_"+uid,backend); }catch(_){}
+}
+function clearBackendPref(uid){
+  try{ localStorage.removeItem("moonlight_backend_"+uid); }catch(_){}
+}
 
 function updateSyncStatusLabel(msg){
   const el=$("syncStatus");
@@ -1262,7 +1536,7 @@ function updateSyncStatusLabel(msg){
   }
 }
 
-function showSyncError(e,backend="firestore"){
+function showSyncError(e){
   cloudReady=false;
   updateSyncStatusLabel("雲端尚未連線（資料已先保存在本機）。");
   const box=$("syncAlert"), detail=$("syncAlertDetail");
@@ -1301,6 +1575,16 @@ function renderAvatarBtn(){
   }else{
     btn.textContent="✦";
   }
+}
+
+// 同步更新頂部頭像與用戶名（優先顯示自訂用戶名，未設定時暫以 Email 前綴代替）
+function renderHeaderUser(){
+  renderAvatarBtn();
+  const nameEl=$("headerUsername");
+  if(!nameEl)return;
+  const nick=(data?.profile?.nickname||"").trim();
+  const fallback=currentUser?.email?currentUser.email.split("@")[0]:"";
+  nameEl.textContent=nick||fallback||"用戶";
 }
 
 function resetPendingAvatar(){
@@ -1393,14 +1677,17 @@ function showPage(id){
   renderNav();
   if(id==="settings")renderSettings();
   if(id==="calendar")renderCalendar("fullCalendar",true);
+  if(id==="timetable")renderClasses();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function renderHome(){
   updateHeaderDate();
   const t=today();
+  const currentWk=getCurrentWeekKey();
   const tasks=data.tasks||[];
-  const classes=(data.classes||[]).filter(c=>Number(c.day)===((new Date().getDay()+6)%7));
+  // 首頁今日課程僅統計「本週」的當天課程，避免混入其他週次內容
+  const classes=(data.classes||[]).filter(c=>(c.weekKey||currentWk)===currentWk&&Number(c.day)===((new Date().getDay()+6)%7));
   const events=(data.events||[]).filter(e=>e.date===t);
 
   $("todayLabel").textContent=new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
@@ -1433,10 +1720,12 @@ function taskRow(t){
 }
 
 function renderTasks(){
+  // 僅保留「作業」「報告」「考試」按鈕；未選取時顯示全部項目（含原有其他分類）
   const a=(data.tasks||[])
-    .filter(t=>taskFilter==="all"||(taskFilter==="open"&&!t.done)||(taskFilter==="done"&&t.done))
+    .filter(t=>!taskFilter||(t.category||"").trim()===taskFilter)
     .sort((x,y)=>(x.date||"").localeCompare(y.date||""));
-  $("taskList").innerHTML=a.map(taskRow).join("")||'<div class="empty">這裡還沒有事項。</div>';
+  const emptyText=taskFilter?`目前沒有「${esc(taskFilter)}」事項。`:"這裡還沒有事項。";
+  $("taskList").innerHTML=a.map(taskRow).join("")||`<div class="empty">${emptyText}</div>`;
 }
 
 function toggleTask(id,v){
@@ -1444,9 +1733,49 @@ function toggleTask(id,v){
   if(x){x.done=v;saveData(true);renderAll();}
 }
 
+function selectWeekday(i){
+  selectedWeekday=i;
+  renderClasses();
+}
+
+function shiftWeek(delta){
+  const next=addDays(parseDateKey(selectedWeekKey),delta*7);
+  selectedWeekKey=formatDateKey(getWeekStart(next));
+  renderClasses();
+}
+
+function goThisWeek(){
+  selectedWeekKey=getCurrentWeekKey();
+  selectedWeekday=(new Date().getDay()+6)%7;
+  renderClasses();
+}
+
 function renderClasses(){
-  $("weekdayTabs").innerHTML=days.map((d,i)=>`<button class="tab ${i===selectedWeekday?"active":""}" type="button" onclick="selectedWeekday=${i};renderClasses()">${d}</button>`).join("");
-  const a=(data.classes||[]).filter(c=>Number(c.day)===selectedWeekday).sort((x,y)=>(x.start||"").localeCompare(y.start||""));
+  const currentWk=getCurrentWeekKey();
+  const info=getWeekInfo(selectedWeekKey);
+  const todayDs=today();
+
+  if($("weekTitle"))$("weekTitle").textContent=info.title;
+  if($("weekRange"))$("weekRange").textContent=info.range;
+  if($("thisWeekBtn"))$("thisWeekBtn").style.display=(info.weekKey===currentWk)?"none":"inline-flex";
+
+  // 單排顯示星期一～星期日及對應幾月幾號
+  $("weekdayTabs").innerHTML=shortDays.map((sd,i)=>{
+    const dayDate=addDays(info.start,i);
+    const ds=formatDateKey(dayDate);
+    const isToday=ds===todayDs;
+    const isActive=i===selectedWeekday;
+    return `<button class="tab ${isActive?"active":""} ${isToday?"is-today":""}" type="button" onclick="selectWeekday(${i})" title="${days[i]} ${mdText(dayDate)}" aria-label="${days[i]} ${mdText(dayDate)}" aria-pressed="${isActive}">
+      <span class="wd-name">${sd}</span>
+      <span class="wd-date">${shortMD(dayDate)}</span>
+    </button>`;
+  }).join("");
+
+  // 不同週次課程獨立過濾（未標記 weekKey 的舊資料暫視為本週）
+  const a=(data.classes||[])
+    .filter(c=>(c.weekKey||currentWk)===info.weekKey&&Number(c.day)===selectedWeekday)
+    .sort((x,y)=>(x.start||"").localeCompare(y.start||""));
+
   $("classList").innerHTML=a.map(c=>`
     <div class="item">
       <div class="item-main" onclick="editItem('class','${c.id}')">
@@ -1535,7 +1864,7 @@ function renderAll(){
   renderTasks();
   renderClasses();
   renderEvents();
-  renderAvatarBtn();
+  renderHeaderUser();
   if(activePage==="calendar")renderCalendar("fullCalendar",true);
 }
 
@@ -1548,6 +1877,47 @@ function resetDeleteBtn(){
   clearTimeout(deleteConfirmTimer);
 }
 
+// 同步待辦編輯視窗內的分類按鈕狀態，並保留原有舊分類
+function syncTaskCategoryPicker(val){
+  const input=$("taskCategoryInput");
+  const note=$("taskLegacyCatNote");
+  const trimmed=String(val||"").trim();
+  if(input)input.value=val||"";
+  document.querySelectorAll("#taskCatPicker [data-cat]").forEach(btn=>{
+    const active=btn.dataset.cat===trimmed;
+    btn.classList.toggle("active",active);
+    btn.setAttribute("aria-pressed",String(active));
+  });
+  if(note){
+    if(trimmed&&!TASK_CATEGORIES.includes(trimmed)){
+      note.textContent=`保留原有分類：${trimmed}（點選上方按鈕可更換分類）`;
+      note.style.display="block";
+    }else{
+      note.textContent="";
+      note.style.display="none";
+    }
+  }
+}
+
+function selectTaskCategory(cat){
+  const input=$("taskCategoryInput");
+  if(!input)return;
+  const next=(input.value.trim()===cat)?"":cat;
+  syncTaskCategoryPicker(next);
+}
+
+function syncClassWeekUI(wk){
+  const info=getWeekInfo(wk||selectedWeekKey);
+  const hint=$("classWeekHint");
+  if(hint)hint.textContent=`所屬週次：${info.title}（${info.range}）`;
+  const sel=document.querySelector('#editorForm select[name="day"]');
+  if(sel){
+    Array.from(sel.options).forEach((opt,i)=>{
+      opt.textContent=getWeekdayLabelWithDate(info.weekKey,i);
+    });
+  }
+}
+
 function openEditor(type,date){
   editing={type,id:null};
   $("editorTitle").textContent=({task:"新增待辦",event:"新增行程",class:"新增課程"})[type];
@@ -1556,9 +1926,14 @@ function openEditor(type,date){
   let fields="";
   if(type==="task"){
     fields=`<div class="field"><label>事項名稱</label><input name="title" required></div>
-      <div class="form-grid">
-        <div class="field"><label>日期</label><input name="date" type="date" value="${date||today()}"></div>
-        <div class="field"><label>分類</label><input name="category" placeholder="例如：學校、生活"></div>
+      <div class="field"><label>日期</label><input name="date" type="date" value="${date||today()}"></div>
+      <div class="field">
+        <label>分類</label>
+        <input type="hidden" name="category" id="taskCategoryInput" value="">
+        <div class="tabs" id="taskCatPicker" style="margin-bottom:0">
+          ${TASK_CATEGORIES.map(c=>`<button class="tab" type="button" data-cat="${c}" aria-pressed="false" onclick="selectTaskCategory('${c}')">${c}</button>`).join("")}
+        </div>
+        <div class="small muted" id="taskLegacyCatNote" style="margin-top:6px;display:none"></div>
       </div>
       <div class="field"><label>備註</label><textarea name="note"></textarea></div>`;
   }else if(type==="event"){
@@ -1570,9 +1945,12 @@ function openEditor(type,date){
       <div class="field"><label>地點</label><input name="place"></div>
       <div class="field"><label>備註</label><textarea name="note"></textarea></div>`;
   }else if(type==="class"){
-    fields=`<div class="field"><label>課程名稱</label><input name="title" required></div>
+    const info=getWeekInfo(selectedWeekKey);
+    fields=`<input type="hidden" name="weekKey" value="${info.weekKey}">
+      <div class="small muted" id="classWeekHint" style="margin-bottom:12px">所屬週次：${info.title}（${info.range}）</div>
+      <div class="field"><label>課程名稱</label><input name="title" required></div>
       <div class="form-grid">
-        <div class="field"><label>星期</label><select name="day">${days.map((d,i)=>`<option value="${i}" ${i===selectedWeekday?"selected":""}>${d}</option>`).join("")}</select></div>
+        <div class="field"><label>星期</label><select name="day">${days.map((_,i)=>`<option value="${i}" ${i===selectedWeekday?"selected":""}>${getWeekdayLabelWithDate(info.weekKey,i)}</option>`).join("")}</select></div>
         <div class="field"><label>教室／地點</label><input name="place"></div>
         <div class="field"><label>開始時間</label><input name="start" type="time"></div>
         <div class="field"><label>結束時間</label><input name="end" type="time"></div>
@@ -1580,6 +1958,9 @@ function openEditor(type,date){
       <div class="field"><label>課程內容／進度</label><textarea name="note"></textarea></div>`;
   }
   $("editorFields").innerHTML=fields;
+  if(type==="task"){
+    syncTaskCategoryPicker(taskFilter||"");
+  }
   $("editorModal").classList.add("open");
 }
 
@@ -1592,6 +1973,13 @@ function editItem(type,id){
   $("editorTitle").textContent="編輯"+({task:"待辦",event:"行程",class:"課程"})[type];
   const form=$("editorForm");
   Object.entries(item).forEach(([k,v])=>{const el=form.elements[k];if(el)el.value=v});
+  if(type==="task"){
+    syncTaskCategoryPicker(item.category||"");
+  }else if(type==="class"){
+    const wk=item.weekKey||getCurrentWeekKey();
+    if(form.elements.weekKey)form.elements.weekKey.value=wk;
+    syncClassWeekUI(wk);
+  }
   const delBtn=$("deleteItemBtn");
   delBtn.style.display="inline-flex";
   delBtn.onclick=()=>{
@@ -1619,6 +2007,8 @@ $("editorForm").onsubmit=e=>{
   obj.id=editing.id||genId();
   if(editing.type==="task"){
     obj.done=editing.id?(data.tasks.find(x=>x.id===editing.id)?.done||false):false;
+  }else if(editing.type==="class"){
+    obj.weekKey=obj.weekKey||selectedWeekKey||getCurrentWeekKey();
   }
   const arr=editing.type==="task"?data.tasks:editing.type==="class"?data.classes:data.events;
   const i=arr.findIndex(x=>x.id===obj.id);
@@ -1636,7 +2026,7 @@ function closeModal(id){
 }
 
 // 點擊彈窗背景或按下 Esc 關閉視窗
-["editorModal","accountModal"].forEach(id=>{
+["editorModal","accountModal","weekModal"].forEach(id=>{
   $(id)?.addEventListener("click",e=>{
     if(e.target===$(id))closeModal(id);
   });
@@ -1645,7 +2035,41 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
     closeModal("editorModal");
     closeModal("accountModal");
+    closeModal("weekModal");
   }
+});
+
+// 課表週次切換與學期週次設定視窗事件
+$("prevWeekBtn")?.addEventListener("click",()=>shiftWeek(-1));
+$("nextWeekBtn")?.addEventListener("click",()=>shiftWeek(1));
+$("thisWeekBtn")?.addEventListener("click",goThisWeek);
+$("weekLabelBtn")?.addEventListener("click",()=>{
+  if($("semesterStartInput"))$("semesterStartInput").value=getSemesterStartKey();
+  const info=getWeekInfo(selectedWeekKey);
+  if($("jumpWeekInput"))$("jumpWeekInput").value=info.diff>=0?String(info.weekNum):"";
+  $("weekModal").classList.add("open");
+});
+$("saveSemesterStartBtn")?.addEventListener("click",()=>{
+  const val=$("semesterStartInput")?.value;
+  if(!val){toast("請選擇學期第 1 週起始日期");return;}
+  if(!data.settings)data.settings={...defaultData.settings};
+  data.settings.semesterStart=formatDateKey(getWeekStart(parseDateKey(val)));
+  saveData(true);
+  renderClasses();
+  closeModal("weekModal");
+  toast("學期週次設定已更新");
+});
+$("jumpWeekBtn")?.addEventListener("click",()=>{
+  const num=parseInt($("jumpWeekInput")?.value,10);
+  if(!num||num<1||num>52){toast("請輸入 1 到 52 之間的週次");return;}
+  const target=addDays(parseDateKey(getSemesterStartKey()),(num-1)*7);
+  selectedWeekKey=formatDateKey(getWeekStart(target));
+  renderClasses();
+  closeModal("weekModal");
+});
+$("modalThisWeekBtn")?.addEventListener("click",()=>{
+  goThisWeek();
+  closeModal("weekModal");
 });
 
 // 外觀與設定事件綁定
@@ -1673,17 +2097,22 @@ $("resetColors")?.addEventListener("click",()=>{
   toast("已重設為所選主題");
 });
 
-// 待辦篩選頁籤
+// 待辦分類按鈕（再點一次已選取按鈕即可取消篩選，查看所有包含舊分類的項目）
 document.querySelectorAll("[data-taskfilter]").forEach(btn=>{
   btn.addEventListener("click",()=>{
-    taskFilter=btn.dataset.taskfilter;
-    document.querySelectorAll("[data-taskfilter]").forEach(x=>x.classList.toggle("active",x===btn));
+    const target=btn.dataset.taskfilter;
+    taskFilter=(taskFilter===target)?null:target;
+    document.querySelectorAll("[data-taskfilter]").forEach(x=>{
+      const active=x.dataset.taskfilter===taskFilter;
+      x.classList.toggle("active",active);
+      x.setAttribute("aria-pressed",String(active));
+    });
     renderTasks();
   });
 });
 
-// 右上角個人帳號與頭像（先顯示檔名，按「儲存資料」才更新頭像）
-$("accountBtn").addEventListener("click",()=>{
+// 右上角用戶名與頭像（點擊皆可開啟帳號視窗編輯）
+$("headerUserBtn").addEventListener("click",()=>{
   $("nickname").value=data?.profile?.nickname||"";
   $("accountEmail").textContent=currentUser?.email||"";
   resetPendingAvatar();
@@ -1726,12 +2155,13 @@ $("avatarFile").addEventListener("change",e=>{
         resolve(null);
       };
       img.onload=()=>{
+        // 縮放至 200px 並優化壓縮率：在小圓頭像上依舊清晰，且大幅縮小雲端同步文件體積
         const c=document.createElement("canvas");
-        const scale=Math.min(1,256/Math.max(img.width,img.height));
+        const scale=Math.min(1,200/Math.max(img.width,img.height));
         c.width=Math.round(img.width*scale);
         c.height=Math.round(img.height*scale);
         c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-        const url=c.toDataURL("image/jpeg",.75);
+        const url=c.toDataURL("image/jpeg",.72);
         if(seq===avatarSelectSeq){
           pendingAvatarDataUrl=url;
         }
@@ -1755,11 +2185,11 @@ $("saveAccount").addEventListener("click",async()=>{
     const updatedAvatar=Boolean(pendingAvatarDataUrl);
     if(pendingAvatarDataUrl){
       data.profile.avatar=pendingAvatarDataUrl;
-      renderAvatarBtn();
     }
+    renderHeaderUser();
     saveData(true);
     closeModal("accountModal");
-    toast(updatedAvatar?"個人資料與頭像已更新":"個人資料已儲存");
+    toast(updatedAvatar?"用戶名與頭像已更新":"個人資料已儲存");
   }finally{
     if(saveBtn)saveBtn.disabled=false;
   }
@@ -1770,7 +2200,11 @@ $("logoutBtn").addEventListener("click",()=>{
   auth.signOut();
 });
 
-// 雲端資料正規化與同步
+/* =========================================
+   雲端資料正規化與高速同步引擎
+   - 取消多餘的 get()/once() 雙重來回查詢，直接以監聽取得初始值並維持即時同步
+   - 記憶上次可快速連線的後端（若 Firestore 規則未開放則下次直連 RTDB）
+   ========================================= */
 function toList(v){
   if(Array.isArray(v))return v.filter(Boolean);
   if(v&&typeof v==="object")return Object.values(v).filter(Boolean);
@@ -1792,6 +2226,10 @@ function normalizeRemote(remote){
     updatedAt:ts
   };
 }
+function isPermanentBackendError(e){
+  const code=String(e?.code||"");
+  return code==="permission-denied"||code==="PERMISSION_DENIED"||code==="not-found"||code==="failed-precondition";
+}
 
 async function writeToCloud(uid,snapshot){
   const payload={...snapshot,updatedAt:Date.now()};
@@ -1800,7 +2238,7 @@ async function writeToCloud(uid,snapshot){
     return;
   }
   const docRef=db.collection("users").doc(uid).collection("planner").doc("main");
-  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Firestore 寫入逾時"}),5000));
+  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Firestore 寫入逾時"}),3500));
   try{
     await Promise.race([
       docRef.set({...payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),
@@ -1808,9 +2246,10 @@ async function writeToCloud(uid,snapshot){
     ]);
   }catch(e){
     const code=String(e?.code||"");
-    if(code==="unavailable"||code==="failed-precondition"||code==="not-found"||code==="permission-denied"){
+    if(code==="unavailable"||isPermanentBackendError(e)){
       await rtdb.ref(`users/${uid}/planner/main`).set(payload);
       storageBackend="rtdb";
+      if(isPermanentBackendError(e))saveBackendPref(uid,"rtdb");
       return;
     }
     throw e;
@@ -1827,7 +2266,7 @@ async function flushSave(uid,snapshot,ver){
     hideSyncError();
   }catch(e){
     console.error("Cloud save failed:",e);
-    showSyncError(e,storageBackend);
+    showSyncError(e);
   }finally{
     pendingWrites=Math.max(0,pendingWrites-1);
   }
@@ -1847,131 +2286,205 @@ function saveData(immediate=false){
   if(immediate){
     flushSave(uid,snapshot,ver);
   }else{
-    saveTimer=setTimeout(()=>flushSave(uid,snapshot,ver),250);
+    saveTimer=setTimeout(()=>flushSave(uid,snapshot,ver),200);
   }
 }
 
-function connectRealtimeDb(uid,cached,startLocalVer,prevErr){
+function cleanupSyncListeners(){
+  clearTimeout(syncFallbackTimer);
+  syncFallbackTimer=null;
+  if(typeof unsubscribe==="function"){
+    try{unsubscribe();}catch(_){}
+    unsubscribe=null;
+  }
+}
+
+// 直接以 on("value") 完成初始載入與即時監聽，省去一次網路往返
+function connectRealtimeDb(uid,startLocalVer,prevErr){
+  cleanupSyncListeners();
   storageBackend="rtdb";
+  try{ rtdb.goOnline(); }catch(_){}
   const rtdbRef=rtdb.ref(`users/${uid}/planner/main`);
-  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Realtime Database 連線逾時"}),6000));
-  Promise.race([rtdbRef.once("value"),timeout]).then(async snap=>{
+  let initialHandled=false;
+
+  syncFallbackTimer=setTimeout(()=>{
+    if(!currentUser||currentUser.uid!==uid||initialHandled)return;
+    showSyncError({code:"unavailable",message:"Realtime Database 連線逾時"});
+  },4500);
+
+  const onVal=async s=>{
     if(!currentUser||currentUser.uid!==uid)return;
-    const localChanged=localVersion>startLocalVer||isLocalDirty(uid);
-    if(snap.exists()&&!localChanged){
-      data=normalizeRemote(snap.val());
-      writeLocalCache(uid,data);
-      setLocalDirty(uid,false);
-    }else{
-      const payload=JSON.parse(JSON.stringify(data));
-      payload.updatedAt=Date.now();
-      await rtdbRef.set(payload);
-      data.updatedAt=payload.updatedAt;
-      writeLocalCache(uid,data);
-      setLocalDirty(uid,false);
+    clearTimeout(syncFallbackTimer);
+    if(!initialHandled){
+      initialHandled=true;
+      const localChanged=localVersion>startLocalVer||isLocalDirty(uid);
+      if(s.exists()&&!localChanged){
+        data=normalizeRemote(s.val());
+        const migrated=migrateLegacyClasses(data);
+        writeLocalCache(uid,data);
+        setLocalDirty(uid,false);
+        if(migrated)saveData(true);
+      }else{
+        migrateLegacyClasses(data);
+        const payload=JSON.parse(JSON.stringify(data));
+        payload.updatedAt=Date.now();
+        try{
+          await rtdbRef.set(payload);
+          data.updatedAt=payload.updatedAt;
+          writeLocalCache(uid,data);
+          setLocalDirty(uid,false);
+        }catch(writeErr){
+          console.error("RTDB initial write error:",writeErr);
+          showSyncError(writeErr);
+          return;
+        }
+      }
+      cloudReady=true;
+      if(prevErr&&isPermanentBackendError(prevErr))saveBackendPref(uid,"rtdb");
+      hideSyncError();
+      applySettings();
+      renderAll();
+      return;
     }
+    if(!s.exists()||pendingWrites>0||isLocalDirty(uid))return;
+    const remote=normalizeRemote(s.val());
+    if(remote.updatedAt&&data.updatedAt&&remote.updatedAt<=data.updatedAt)return;
+    data=remote;
+    writeLocalCache(uid,data);
     cloudReady=true;
     hideSyncError();
     applySettings();
     renderAll();
+  };
 
-    const onVal=s=>{
-      if(!currentUser||currentUser.uid!==uid||!s.exists()||pendingWrites>0||isLocalDirty(uid))return;
-      const remote=normalizeRemote(s.val());
-      if(remote.updatedAt&&data.updatedAt&&remote.updatedAt<=data.updatedAt)return;
-      data=remote;
-      writeLocalCache(uid,data);
-      cloudReady=true;
-      hideSyncError();
-      applySettings();
-      renderAll();
-    };
-    const onErr=err=>{
-      console.error("RTDB listener error:",err);
-      showSyncError(err,"rtdb");
-    };
-    rtdbRef.on("value",onVal,onErr);
-    unsubscribe=()=>rtdbRef.off("value",onVal);
-  }).catch(err=>{
-    console.error("RTDB init error:",err,prevErr);
+  const onErr=err=>{
+    clearTimeout(syncFallbackTimer);
+    console.error("RTDB listener error:",err,prevErr);
     applySettings();
     renderAll();
-    showSyncError(err,"rtdb");
-  });
+    showSyncError(err);
+  };
+
+  rtdbRef.on("value",onVal,onErr);
+  unsubscribe=()=>rtdbRef.off("value",onVal);
 }
 
-function startSync(user){
-  if(typeof unsubscribe==="function"){unsubscribe();unsubscribe=null;}
+// 直接以 onSnapshot 監聽伺服器與快取變更，省去 get() -> onSnapshot() 雙重往返
+function startSync(user,forceFirestore=false){
+  cleanupSyncListeners();
   currentUser=user;
-  storageBackend="firestore";
   cloudReady=false;
   const uid=user.uid;
   const cached=readLocalCache(uid);
-  if(cached){
-    data=normalizeRemote(cached);
-  }else{
-    data=cloneDefault();
-  }
-  // 無論雲端是否連線成功，先立即套用設定並渲染畫面
+  data=cached?normalizeRemote(cached):cloneDefault();
+
+  // 無論雲端是否連線成功，先立即套用本機設定並渲染畫面
   applySettings();
   renderAll();
 
   const startLocalVer=localVersion;
+  const preferred=forceFirestore?null:readBackendPref(uid);
+  if(preferred==="rtdb"){
+    connectRealtimeDb(uid,startLocalVer,null);
+    return;
+  }
+
+  storageBackend="firestore";
   const docRef=db.collection("users").doc(uid).collection("planner").doc("main");
-  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Firestore 連線逾時"}),4500));
-  Promise.race([docRef.get(),timeout]).then(async snap=>{
-    if(!currentUser||currentUser.uid!==uid)return;
-    const localChanged=localVersion>startLocalVer||isLocalDirty(uid);
-    if(snap.exists&&!localChanged){
-      data=normalizeRemote(snap.data());
-      writeLocalCache(uid,data);
-      setLocalDirty(uid,false);
-    }else{
-      const payload=JSON.parse(JSON.stringify(data));
-      payload.updatedAt=Date.now();
-      await docRef.set({...payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-      data.updatedAt=payload.updatedAt;
-      writeLocalCache(uid,data);
-      setLocalDirty(uid,false);
+  let serverResolved=false;
+  let fellBack=false;
+
+  const fallbackToRtdb=err=>{
+    if(fellBack||!currentUser||currentUser.uid!==uid)return;
+    fellBack=true;
+    connectRealtimeDb(uid,startLocalVer,err);
+  };
+
+  syncFallbackTimer=setTimeout(()=>{
+    if(!serverResolved)fallbackToRtdb({code:"unavailable",message:"Firestore 連線逾時"});
+  },3000);
+
+  const unsub=docRef.onSnapshot({includeMetadataChanges:true},async s=>{
+    if(!currentUser||currentUser.uid!==uid||fellBack)return;
+    const fromCache=Boolean(s.metadata&&s.metadata.fromCache);
+    const hasPending=Boolean(s.metadata&&s.metadata.hasPendingWrites);
+
+    // 若先收到本機 IndexedDB 快取且比目前畫面新，先即時更新介面，仍等待伺服器確認
+    if(fromCache){
+      if(!serverResolved&&s.exists&&!(localVersion>startLocalVer||isLocalDirty(uid))){
+        const cachedRemote=normalizeRemote(s.data());
+        if(cachedRemote.updatedAt>(data.updatedAt||0)){
+          data=cachedRemote;
+          applySettings();
+          renderAll();
+        }
+      }
+      return;
     }
+
+    // 確認收到雲端伺服器回應
+    clearTimeout(syncFallbackTimer);
+    if(!serverResolved){
+      serverResolved=true;
+      const localChanged=localVersion>startLocalVer||isLocalDirty(uid);
+      if(s.exists&&!localChanged){
+        data=normalizeRemote(s.data());
+        const migrated=migrateLegacyClasses(data);
+        writeLocalCache(uid,data);
+        setLocalDirty(uid,false);
+        if(migrated)saveData(true);
+      }else{
+        migrateLegacyClasses(data);
+        const payload=JSON.parse(JSON.stringify(data));
+        payload.updatedAt=Date.now();
+        try{
+          await docRef.set({...payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+          data.updatedAt=payload.updatedAt;
+          writeLocalCache(uid,data);
+          setLocalDirty(uid,false);
+        }catch(writeErr){
+          fallbackToRtdb(writeErr);
+          return;
+        }
+      }
+      cloudReady=true;
+      saveBackendPref(uid,"firestore");
+      hideSyncError();
+      applySettings();
+      renderAll();
+      return;
+    }
+
+    if(!s.exists||hasPending||pendingWrites>0||isLocalDirty(uid))return;
+    const remote=normalizeRemote(s.data());
+    if(remote.updatedAt&&data.updatedAt&&remote.updatedAt<=data.updatedAt)return;
+    data=remote;
+    writeLocalCache(uid,data);
     cloudReady=true;
     hideSyncError();
     applySettings();
     renderAll();
-
-    unsubscribe=docRef.onSnapshot(s=>{
-      if(!currentUser||currentUser.uid!==uid||!s.exists)return;
-      if(s.metadata&&s.metadata.hasPendingWrites)return;
-      if(pendingWrites>0||isLocalDirty(uid))return;
-      const remote=normalizeRemote(s.data());
-      if(remote.updatedAt&&data.updatedAt&&remote.updatedAt<=data.updatedAt)return;
-      data=remote;
-      writeLocalCache(uid,data);
-      cloudReady=true;
-      hideSyncError();
-      applySettings();
-      renderAll();
-    },err=>{
-      console.error("Firestore listener error:",err);
-      showSyncError(err,"firestore");
-    });
-  }).catch(e=>{
-    const code=String(e?.code||"");
-    if(code==="unavailable"||code==="failed-precondition"||code==="not-found"||code==="permission-denied"){
-      connectRealtimeDb(uid,cached,startLocalVer,e);
+  },err=>{
+    const code=String(err?.code||"");
+    if(code==="unavailable"||isPermanentBackendError(err)){
+      fallbackToRtdb(err);
       return;
     }
-    console.error("Firestore init error:",e);
+    clearTimeout(syncFallbackTimer);
+    console.error("Firestore listener error:",err);
     applySettings();
     renderAll();
-    showSyncError(e,"firestore");
+    showSyncError(err);
   });
+
+  unsubscribe=unsub;
 }
 
 $("retrySyncBtn").onclick=()=>{
   if(currentUser){
+    clearBackendPref(currentUser.uid);
     toast("正在重新連線…");
-    startSync(currentUser);
+    startSync(currentUser,true);
   }
 };
 
@@ -1989,27 +2502,34 @@ function authError(e){
 }
 
 updateHeaderDate();
-window.addEventListener("pageshow",()=>{updateHeaderDate();if(currentUser)renderNav();});
+window.addEventListener("pageshow",()=>{
+  updateHeaderDate();
+  if(currentUser){renderNav();renderHeaderUser();}
+});
 auth.onAuthStateChanged(user=>{
   if(user){
     $("authScreen").style.display="none";
     $("mainApp").style.display="block";
+    selectedWeekKey=getCurrentWeekKey();
+    selectedWeekday=(new Date().getDay()+6)%7;
     renderNav();
     updateHeaderDate();
     startSync(user);
   }else{
-    if(typeof unsubscribe==="function")unsubscribe();
-    unsubscribe=null;
+    cleanupSyncListeners();
     currentUser=null;
     cloudReady=false;
     data=cloneDefault();
-    renderAvatarBtn();
+    renderHeaderUser();
     hideSyncError();
     $("mainApp").style.display="none";
     $("authScreen").style.display="block";
   }
 });
-window.addEventListener("online",()=>{toast("網路已連線");if(currentUser)startSync(currentUser);});
+window.addEventListener("online",()=>{
+  toast("網路已連線");
+  if(currentUser)startSync(currentUser);
+});
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(console.warn));
 </script>
 </body>
