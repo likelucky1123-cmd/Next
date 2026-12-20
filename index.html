@@ -169,6 +169,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   margin-bottom:20px;
   border-radius:16px;
   border:1px solid rgba(184,93,88,.35);
+  background:rgba(184,93,88,.1);
   background:color-mix(in srgb,#b85d58 10%,var(--surface));
   color:var(--text);
   font-size:12.5px;
@@ -407,6 +408,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
 }
 .tab.active{
+  background:var(--surface2);
   background:color-mix(in srgb,var(--accent) 20%,var(--surface2));
   color:var(--text);
   border-color:var(--accent);
@@ -661,14 +663,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   line-height:1;
   white-space:nowrap;
   color:var(--text);
-  opacity:.82;
+  opacity:.9;
+  background:var(--surface2);
   background:color-mix(in srgb,var(--accent) 20%,var(--surface2));
-  border:1px solid color-mix(in srgb,var(--accent) 36%,var(--line));
+  border:1px solid var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 36%,var(--line));
 }
 .item.done{
+  background:var(--surface2);
   background:color-mix(in srgb,var(--surface2) 58%,transparent);
   border-radius:14px;
-  border-left:3px solid color-mix(in srgb,var(--accent) 68%,transparent);
+  border-left:3px solid var(--accent);
+  border-left-color:color-mix(in srgb,var(--accent) 72%,transparent);
   padding:12px;
   margin:5px 0;
   border-bottom-color:transparent;
@@ -677,7 +683,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .item.done .item-title{
   text-decoration:line-through;
   text-decoration-thickness:1.5px;
-  text-decoration-color:color-mix(in srgb,var(--muted) 80%,transparent);
+  text-decoration-color:var(--muted);
+  text-decoration-color:color-mix(in srgb,var(--muted) 85%,transparent);
   color:var(--muted);
 }
 .item.done .check{opacity:.85}
@@ -900,14 +907,18 @@ body.layout-editorial .task-stats .stat{padding:2px 0 2px 12px}
 body.layout-editorial .task-stats .stat strong{font-size:24px}
 body.layout-editorial .item{
   padding:14px 0;
-  border-bottom:1px dashed color-mix(in srgb,var(--line) 95%,var(--muted) 20%);
+  border-bottom:1px dashed var(--line);
+  border-bottom-color:color-mix(in srgb,var(--line) 95%,var(--muted) 20%);
 }
 body.layout-editorial .item:last-child{border-bottom:0}
 body.layout-editorial .item.done{
   border-radius:4px;
-  border-left:3px solid color-mix(in srgb,var(--accent) 55%,transparent);
-  border-bottom:1px dashed color-mix(in srgb,var(--line) 95%,var(--muted) 20%);
-  background:color-mix(in srgb,var(--surface2) 42%,transparent);
+  border-left:3px solid var(--accent);
+  border-left-color:color-mix(in srgb,var(--accent) 60%,transparent);
+  border-bottom:1px dashed var(--line);
+  border-bottom-color:color-mix(in srgb,var(--line) 95%,var(--muted) 20%);
+  background:var(--surface2);
+  background:color-mix(in srgb,var(--surface2) 45%,transparent);
   padding:12px;
   margin:4px 0;
 }
@@ -926,6 +937,7 @@ body.layout-editorial .quick-btn.primary{
 }
 body.layout-editorial .tab{border-radius:4px;background:transparent}
 body.layout-editorial .tab.active{
+  background:var(--surface2);
   background:color-mix(in srgb,var(--accent) 20%,var(--surface2));
   color:var(--text);
   border-color:var(--accent);
@@ -1003,11 +1015,15 @@ body.layout-glass select{
 body.layout-glass .weekday-tabs .tab{border-radius:14px}
 body.layout-glass .item.done{
   border-radius:16px;
-  background:color-mix(in srgb,var(--surface2) 42%,transparent);
-  border:1px solid color-mix(in srgb,#ffffff 32%,var(--line));
-  border-left:3px solid color-mix(in srgb,var(--accent) 72%,transparent);
+  background:var(--surface2);
+  background:color-mix(in srgb,var(--surface2) 45%,transparent);
+  border:1px solid var(--line);
+  border-color:color-mix(in srgb,#ffffff 32%,var(--line));
+  border-left:3px solid var(--accent);
+  border-left-color:color-mix(in srgb,var(--accent) 72%,transparent);
 }
 body.layout-glass .tab.active{
+  background:var(--surface2);
   background:color-mix(in srgb,var(--accent) 24%,color-mix(in srgb,var(--surface) 78%,transparent));
   color:var(--text);
   border-color:var(--accent);
@@ -1072,11 +1088,15 @@ body.layout-glass .modal{
 }
 .account-save-status.saving{color:var(--muted)}
 .account-save-status.success{
+  border-color:#5ea076;
   border-color:color-mix(in srgb,#5ea076 55%,var(--line));
+  background:rgba(94,160,118,.14);
   background:color-mix(in srgb,#5ea076 14%,var(--surface));
 }
 .account-save-status.error{
+  border-color:#c46863;
   border-color:color-mix(in srgb,#c46863 55%,var(--line));
+  background:rgba(196,104,99,.14);
   background:color-mix(in srgb,#c46863 14%,var(--surface));
 }
 body.layout-editorial .account-save-status{border-radius:4px}
@@ -1481,6 +1501,9 @@ function genId(){
   if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
   return Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 }
+function isTaskDone(v){
+  return v===true||v==="true"||v===1||v==="1";
+}
 
 /* =========================================
    日期與學期週次工具函式（使用本機時區避免跨日誤差）
@@ -1756,15 +1779,13 @@ function resetPendingAvatar(){
   }
 }
 
-// 確保待辦／課程／行程陣列型別一致，且每筆項目皆具備唯一非空字串 id 以利編輯覆蓋
+// 確保待辦／課程／行程陣列沒有空值、型別一致，且每筆項目皆具備唯一非空字串 id 以利編輯覆蓋
 function getListByType(type){
   const key=type==="task"?"tasks":type==="class"?"classes":"events";
-  if(!Array.isArray(data[key])){
-    data[key]=toList(data[key]).filter(x=>x&&typeof x==="object");
-  }
+  const raw=Array.isArray(data[key])?data[key]:toList(data[key]);
+  data[key]=raw.filter(x=>x&&typeof x==="object");
   const seen=new Set();
   data[key].forEach(item=>{
-    if(!item||typeof item!=="object")return;
     const cur=String(item.id??"").trim();
     if(!cur||seen.has(cur)){
       item.id=genId();
@@ -1772,7 +1793,10 @@ function getListByType(type){
       item.id=cur;
     }
     seen.add(item.id);
-    if(type==="event"||type==="task"){
+    if(type==="task"){
+      item.done=isTaskDone(item.done);
+      if(item.date)item.date=normalizeDateStr(item.date);
+    }else if(type==="event"){
       if(item.date)item.date=normalizeDateStr(item.date);
     }
   });
@@ -1887,11 +1911,11 @@ function renderHome(){
 
   $("todayLabel").textContent=new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
   $("todayDate").textContent=dateText(t);
-  $("taskCount").textContent=tasks.filter(x=>!x.done).length;
+  $("taskCount").textContent=tasks.filter(x=>!isTaskDone(x.done)).length;
   $("classCount").textContent=classes.length;
   $("eventCount").textContent=events.length;
 
-  $("homeTasks").innerHTML=tasks.filter(x=>!x.done).slice(0,4).map(taskRow).join("")||'<div class="empty">今天沒有待辦事項，享受一點留白吧。</div>';
+  $("homeTasks").innerHTML=tasks.filter(x=>!isTaskDone(x.done)).slice(0,4).map(taskRow).join("")||'<div class="empty">今天沒有待辦事項，享受一點留白吧。</div>';
   const upcoming=allEvents
     .filter(e=>{
       const ds=normalizeDateStr(e.date);
@@ -1902,8 +1926,8 @@ function renderHome(){
   $("homeEvents").innerHTML=upcoming.map(e=>`
     <div class="item">
       <div class="item-main" data-edit-type="event" data-edit-id="${esc(e.id)}">
-        <div class="item-title">${esc(e.title)}</div>
-        <div class="item-meta">${esc(dateText(e.date))} ${esc(e.time||"")}</div>
+        <div class="item-title">${esc(e.title||"（未命名行程）")}</div>
+        <div class="item-meta">${esc([dateText(e.date),e.time||""].filter(Boolean).join(" "))}</div>
       </div>
       <button class="icon-btn" type="button" data-edit-type="event" data-edit-id="${esc(e.id)}" aria-label="編輯">···</button>
     </div>`).join("")||'<div class="empty">目前沒有近期行程。</div>';
@@ -1911,7 +1935,7 @@ function renderHome(){
 }
 
 function taskRow(t){
-  const done=Boolean(t.done);
+  const done=isTaskDone(t.done);
   const id=String(t.id||"");
   const cat=String(t.category||"").trim();
   const dt=dateText(t.date);
@@ -1920,7 +1944,7 @@ function taskRow(t){
     <input class="check" type="checkbox" ${done?"checked":""} data-task-toggle-id="${esc(id)}" aria-label="${done?"標記為未完成":"標記為已完成"}">
     <div class="item-main" data-edit-type="task" data-edit-id="${esc(id)}">
       <div class="item-title-row">
-        <div class="item-title">${esc(t.title)}</div>
+        <div class="item-title">${esc(t.title||"（未命名待辦）")}</div>
         ${done?'<span class="done-badge">✓ 已完成</span>':""}
       </div>
       ${meta?`<div class="item-meta">${esc(meta)}</div>`:""}
@@ -1941,7 +1965,7 @@ function renderTasks(){
   syncTaskFilterTabs();
   const allTasks=getListByType("task");
   const totalCount=allTasks.length;
-  const doneCount=allTasks.filter(t=>Boolean(t.done)).length;
+  const doneCount=allTasks.filter(t=>isTaskDone(t.done)).length;
   const openCount=totalCount-doneCount;
 
   if($("tasksTotalCount"))$("tasksTotalCount").textContent=totalCount;
@@ -1962,12 +1986,12 @@ function renderTasks(){
 
   let filterInfo="";
   if(taskFilter){
-    const fDone=a.filter(t=>Boolean(t.done)).length;
+    const fDone=a.filter(t=>isTaskDone(t.done)).length;
     const fOpen=a.length-fDone;
     filterInfo=`<div class="small muted task-filter-summary">目前顯示「${esc(taskFilter)}」：共 ${a.length} 項（已完成 ${fDone}／未完成 ${fOpen}）</div>`;
   }
-  const openItems=a.filter(t=>!t.done);
-  const doneItems=a.filter(t=>Boolean(t.done));
+  const openItems=a.filter(t=>!isTaskDone(t.done));
+  const doneItems=a.filter(t=>isTaskDone(t.done));
   let listHtml="";
   if(a.length===0){
     const emptyText=taskFilter?`目前沒有「${esc(taskFilter)}」事項。`:"這裡還沒有事項。";
@@ -2029,7 +2053,7 @@ function renderClasses(){
   $("classList").innerHTML=a.map(c=>`
     <div class="item">
       <div class="item-main" data-edit-type="class" data-edit-id="${esc(c.id)}">
-        <div class="item-title">${esc(c.title)}</div>
+        <div class="item-title">${esc(c.title||"（未命名課程）")}</div>
         <div class="item-meta">${esc(c.start||"")} – ${esc(c.end||"")}　${esc(c.place||"")}</div>
         ${c.note?`<div class="item-meta">${esc(c.note)}</div>`:""}
       </div>
@@ -2054,7 +2078,7 @@ function renderEvents(){
   $("eventList").innerHTML=a.map(e=>`
     <div class="item">
       <div class="item-main" data-edit-type="event" data-edit-id="${esc(e.id)}">
-        <div class="item-title">${esc(e.title)}</div>
+        <div class="item-title">${esc(e.title||"（未命名行程）")}</div>
         <div class="item-meta">${esc([dateText(e.date),e.time||"",e.place||""].filter(Boolean).join(" "))}</div>
         ${e.note?`<div class="item-meta">${esc(e.note)}</div>`:""}
       </div>
@@ -2099,17 +2123,20 @@ function selectDate(ds,target,full){selectedDate=ds;renderCalendar(target,full)}
 function renderSelectedDay(){
   const tasks=getListByType("task").filter(t=>normalizeDateStr(t.date)===selectedDate);
   const events=getListByType("event").filter(e=>normalizeDateStr(e.date)===selectedDate);
-  const row=(type,item,meta)=>`
-    <div class="item ${type==="task"&&item.done?"done":""}">
+  const row=(type,item,meta)=>{
+    const done=type==="task"&&isTaskDone(item.done);
+    const fallbackTitle=type==="task"?"（未命名待辦）":"（未命名行程）";
+    return `<div class="item ${done?"done":""}">
       <div class="item-main" data-edit-type="${type}" data-edit-id="${esc(item.id)}">
         <div class="item-title-row">
-          <div class="item-title">${esc(item.title)}</div>
-          ${type==="task"&&item.done?'<span class="done-badge">✓ 已完成</span>':""}
+          <div class="item-title">${esc(item.title||fallbackTitle)}</div>
+          ${done?'<span class="done-badge">✓ 已完成</span>':""}
         </div>
         <div class="item-meta">${esc(meta||"")}</div>
       </div>
       <button class="icon-btn" type="button" title="編輯" data-edit-type="${type}" data-edit-id="${esc(item.id)}">···</button>
     </div>`;
+  };
   let html=`<div class="section-head" style="margin-bottom:12px">
     <h3>${esc(dateText(selectedDate))} · 當日安排</h3>
     <div class="row">
@@ -2117,7 +2144,7 @@ function renderSelectedDay(){
       <button class="btn secondary smallbtn" type="button" onclick="openEditor('event','${selectedDate}')">＋ 行程</button>
     </div>
   </div>`;
-  html+=`<div class="small muted" style="margin:10px 0 4px">待辦事項</div>`+(tasks.map(t=>row("task",t,`${t.done?"已完成":"未完成"} ${t.category||""}`)).join("")||'<div class="empty">沒有待辦事項</div>');
+  html+=`<div class="small muted" style="margin:10px 0 4px">待辦事項</div>`+(tasks.map(t=>row("task",t,`${isTaskDone(t.done)?"已完成":"未完成"} ${t.category||""}`)).join("")||'<div class="empty">沒有待辦事項</div>');
   html+=`<div class="small muted" style="margin:14px 0 4px">行程</div>`+(events.map(e=>row("event",e,`${e.time||""} ${e.place||""} ${e.note||""}`)).join("")||'<div class="empty">沒有行程</div>');
   $("selectedDayEvents").innerHTML=html;
 }
@@ -2173,6 +2200,7 @@ function setEditorTaskCategory(cat,preserveLegacy=false){
 // 編輯視窗開啟函式（傳入 editId 時直接維持編輯狀態，避免覆蓋回新增模式）
 function openEditor(type,date=null,editId=null){
   const resolvedId=editId!==null&&editId!==undefined&&String(editId)!==""?String(editId):null;
+  const safeDate=normalizeDateStr(date)||today();
   editing={type,id:resolvedId};
   $("editorTitle").textContent=(resolvedId?"編輯":"新增")+({task:"待辦",event:"行程",class:"課程"})[type];
   resetDeleteBtn();
@@ -2181,7 +2209,7 @@ function openEditor(type,date=null,editId=null){
   if(type==="task"){
     const defaultCat=(!resolvedId&&taskFilter)?taskFilter:"";
     fields=`<div class="field"><label>事項名稱</label><input name="title" required></div>
-      <div class="field"><label>日期</label><input name="date" type="date" value="${date||today()}"></div>
+      <div class="field"><label>日期</label><input name="date" type="date" value="${safeDate}"></div>
       <div class="field">
         <label>分類</label>
         <input type="hidden" name="category" id="taskCategoryInput" value="${esc(defaultCat)}">
@@ -2194,7 +2222,7 @@ function openEditor(type,date=null,editId=null){
   }else if(type==="event"){
     fields=`<div class="field"><label>行程名稱</label><input name="title" required></div>
       <div class="form-grid">
-        <div class="field"><label>日期</label><input name="date" type="date" value="${date||today()}" required></div>
+        <div class="field"><label>日期</label><input name="date" type="date" value="${safeDate}" required></div>
         <div class="field"><label>時間</label><input name="time" type="time"></div>
       </div>
       <div class="field"><label>地點</label><input name="place"></div>
@@ -2226,10 +2254,9 @@ function openEditor(type,date=null,editId=null){
 
 function editItem(type,id){
   const targetId=String(id??"");
-  const arr=getListByType(type);
-  const item=arr.find(x=>x&&String(x.id)===targetId);
+  const item=getListByType(type).find(x=>x&&String(x.id)===targetId);
   if(!item)return;
-  // 關鍵修正：將 item.id 直接傳入 openEditor，確保 editing.id 不會被清空成 null
+  // 將 item.id 直接傳入 openEditor，確保 editing.id 不會被清空成 null
   openEditor(type,null,item.id);
   const form=$("editorForm");
   Object.entries(item).forEach(([k,v])=>{
@@ -2261,9 +2288,11 @@ function editItem(type,id){
       deleteConfirmTimer=setTimeout(resetDeleteBtn,3200);
       return;
     }
-    const idx=arr.findIndex(x=>x&&String(x.id)===targetId);
+    // 刪除時即時取得最新陣列參考，避免雲端同步更新後操作到舊陣列
+    const curArr=getListByType(type);
+    const idx=curArr.findIndex(x=>x&&String(x.id)===targetId);
     if(idx>=0){
-      arr.splice(idx,1);
+      curArr.splice(idx,1);
       resetDeleteBtn();
       closeModal("editorModal");
       renderAll();
@@ -2300,7 +2329,7 @@ $("editorForm").onsubmit=e=>{
   const arr=getListByType(type);
   const existingIdx=isEdit?arr.findIndex(x=>x&&String(x.id)===obj.id):-1;
   if(type==="task"){
-    obj.done=existingIdx>=0?Boolean(arr[existingIdx].done):false;
+    obj.done=existingIdx>=0?isTaskDone(arr[existingIdx].done):false;
   }else if(type==="class"){
     obj.weekKey=obj.weekKey||(existingIdx>=0&&arr[existingIdx].weekKey)||selectedWeekKey||getCurrentWeekKey();
   }
@@ -2443,6 +2472,9 @@ $("accountBtn").addEventListener("click",()=>{
   setAccountSaveStatus(null,"");
   $("accountModal").classList.add("open");
 });
+
+// 重新輸入用戶名時清除先前舊的儲存提示，避免誤判尚未儲存的新變更
+$("nickname")?.addEventListener("input",()=>setAccountSaveStatus(null,""));
 
 $("avatarPickBtn")?.addEventListener("click",()=>$("avatarFile")?.click());
 
@@ -2588,7 +2620,7 @@ function toList(v){
   }
   return [];
 }
-function ensureUniqueIds(list,isEventOrTask=false){
+function ensureUniqueIds(list,isEventOrTask=false,isTask=false){
   const seen=new Set();
   return list.map(item=>{
     const copy={...item};
@@ -2602,6 +2634,9 @@ function ensureUniqueIds(list,isEventOrTask=false){
     if(isEventOrTask&&copy.date){
       copy.date=normalizeDateStr(copy.date);
     }
+    if(isTask){
+      copy.done=isTaskDone(copy.done);
+    }
     return copy;
   });
 }
@@ -2613,9 +2648,9 @@ function normalizeRemote(remote){
   return {
     ...cloneDefault(),
     ...safe,
-    tasks:ensureUniqueIds(toList(safe.tasks),true),
-    classes:ensureUniqueIds(toList(safe.classes),false),
-    events:ensureUniqueIds(toList(safe.events),true),
+    tasks:ensureUniqueIds(toList(safe.tasks),true,true),
+    classes:ensureUniqueIds(toList(safe.classes),false,false),
+    events:ensureUniqueIds(toList(safe.events),true,false),
     profile:{...defaultData.profile,...(safe.profile||{})},
     settings:{...defaultData.settings,...(safe.settings||{})},
     updatedAt:ts
@@ -2632,8 +2667,7 @@ function withTimeout(promise,ms,code,message){
 
 async function writeToCloud(uid,snapshot){
   if(!navigator.onLine){
-    const err={code:"offline",message:"目前沒有網路連線"};
-    throw err;
+    throw {code:"offline",message:"目前沒有網路連線"};
   }
   const payload={...snapshot,updatedAt:Number(snapshot.updatedAt||Date.now())};
   const tryFirestore=async()=>{
@@ -2677,12 +2711,18 @@ async function flushSave(uid,snapshot,ver){
   if(!currentUser||currentUser.uid!==uid){
     return {ok:false,code:"auth",message:"登入狀態已變更，請重新登入。"};
   }
+  const prevBackend=storageBackend;
   pendingWrites++;
   try{
     const backend=await writeToCloud(uid,snapshot);
     if(ver===localVersion)setLocalDirty(uid,false);
     cloudReady=true;
     hideSyncError();
+    // 若寫入時自動切換至備援資料庫，同步將即時監聽改掛載到該資料庫
+    if(backend&&backend!==prevBackend&&currentUser&&currentUser.uid===uid&&ver===localVersion){
+      if(backend==="rtdb")attachRtdbListener(uid,localVersion,false);
+      else attachFirestoreListener(uid,localVersion,false);
+    }
     return {ok:true,backend};
   }catch(e){
     console.error("Cloud save failed:",e);
@@ -2740,16 +2780,14 @@ function handleRemotePayload(uid,remoteRaw,startLocalVer,isFirstEvent,exists){
     if(exists&&!localChanged){
       const remote=normalizeRemote(remoteRaw);
       const localTs=Number(data.updatedAt||0);
-      if(!remote.updatedAt||!localTs||remote.updatedAt>=localTs){
+      const needPush=Boolean(remote.updatedAt&&localTs&&localTs>remote.updatedAt);
+      if(!needPush){
         data=remote;
-      }else{
-        // 本機快取時間戳較新，維持本機並補推上雲端
-        saveData(true);
       }
       const migrated=migrateLegacyClasses();
       writeLocalCache(uid,data);
-      if(!migrated)setLocalDirty(uid,false);
-      else saveData(true);
+      if(needPush||migrated)saveData(true);
+      else setLocalDirty(uid,false);
     }else if(!exists||localChanged){
       migrateLegacyClasses();
       saveData(true);
