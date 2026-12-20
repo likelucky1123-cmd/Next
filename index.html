@@ -93,7 +93,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 .top-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
 
-/* 右上角精巧日期膠囊（僅顯示月/日，如 12/8） */
+/* 右上角精巧日期膠囊（僅顯示月/日，如 12/20） */
 .header-date{
   display:inline-flex;
   align-items:center;
@@ -112,7 +112,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   font-variant-numeric:tabular-nums;
 }
 
-/* 頭像旁用戶名＋頭像整合點擊按鈕（不額外增加邊框或背景干擾） */
+/* 頭像旁用戶名＋頭像整合按鈕（維持極簡無多餘邊框） */
 .header-user{
   appearance:none;-webkit-appearance:none;
   display:inline-flex;
@@ -489,10 +489,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   background:var(--accent);
 }
 
-/* 待辦數量統計列（沿用既有 .stats / .stat 樣式並微調間距） */
+/* 待辦數量統計卡片與分組提示 */
+.task-stats-card{
+  padding:14px 16px;
+  margin-bottom:16px;
+}
 .task-stats{
   grid-template-columns:repeat(3,minmax(0,1fr));
-  margin-bottom:14px;
+  margin-bottom:0;
 }
 .task-stats .stat{padding:12px 14px}
 .task-stats .stat strong{font-size:22px;margin-bottom:2px}
@@ -500,6 +504,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   padding:2px 0 10px;
   border-bottom:1px solid var(--line);
   margin-bottom:4px;
+}
+.task-group-divider{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:14px 0 6px;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--muted);
+  letter-spacing:.04em;
+}
+.task-group-divider::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--line);
 }
 
 .choice-grid{
@@ -640,13 +660,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   font-weight:600;
   line-height:1;
   white-space:nowrap;
-  color:var(--muted);
-  background:color-mix(in srgb,var(--accent) 16%,var(--surface2));
-  border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));
+  color:var(--text);
+  opacity:.82;
+  background:color-mix(in srgb,var(--accent) 20%,var(--surface2));
+  border:1px solid color-mix(in srgb,var(--accent) 36%,var(--line));
 }
 .item.done{
   background:color-mix(in srgb,var(--surface2) 58%,transparent);
   border-radius:14px;
+  border-left:3px solid color-mix(in srgb,var(--accent) 68%,transparent);
   padding:12px;
   margin:5px 0;
   border-bottom-color:transparent;
@@ -863,9 +885,16 @@ body.layout-editorial .stat strong{
   font-size:32px;
   font-weight:600;
 }
-body.layout-editorial .task-stats{
+body.layout-editorial .task-stats-card{
+  border-top:2px solid color-mix(in srgb,var(--text) 20%,var(--line));
   border-bottom:1px solid var(--line);
-  padding-bottom:12px;
+  padding:14px 0;
+  margin-bottom:16px;
+}
+body.layout-editorial .task-stats{
+  border-bottom:0;
+  padding-bottom:0;
+  margin-bottom:0;
 }
 body.layout-editorial .task-stats .stat{padding:2px 0 2px 12px}
 body.layout-editorial .task-stats .stat strong{font-size:24px}
@@ -976,6 +1005,7 @@ body.layout-glass .item.done{
   border-radius:16px;
   background:color-mix(in srgb,var(--surface2) 42%,transparent);
   border:1px solid color-mix(in srgb,#ffffff 32%,var(--line));
+  border-left:3px solid color-mix(in srgb,var(--accent) 72%,transparent);
 }
 body.layout-glass .tab.active{
   background:color-mix(in srgb,var(--accent) 24%,color-mix(in srgb,var(--surface) 78%,transparent));
@@ -1034,6 +1064,7 @@ body.layout-glass .modal{
   padding:10px 12px;
   border-radius:12px;
   font-size:12.5px;
+  font-weight:500;
   line-height:1.45;
   border:1px solid var(--line);
   background:var(--surface2);
@@ -1082,6 +1113,8 @@ body.layout-editorial .account-save-status{border-radius:4px}
   .weekday-tabs .tab{min-height:44px;padding:5px 1px}
   .weekday-tabs .wd-name{font-size:12px}
   .weekday-tabs .wd-date{font-size:9.5px}
+  .task-stats-card{padding:12px;border-radius:18px}
+  body.layout-editorial .task-stats-card{padding:12px 0;border-radius:0}
   .task-stats{gap:8px}
   .task-stats .stat{padding:10px 10px}
   .task-stats .stat strong{font-size:20px}
@@ -1098,6 +1131,8 @@ body.layout-editorial .account-save-status{border-radius:4px}
   .brand h1{font-size:17px}
   .header-username{max-width:64px;font-size:12px}
   .avatar{width:35px;height:35px;min-width:35px;flex-basis:35px}
+  .weekday-tabs{gap:3px}
+  .weekday-tabs .wd-date{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -1113,8 +1148,8 @@ body.layout-editorial .account-save-status{border-radius:4px}
     </div>
     <h2 style="margin:0 0 6px;font-size:22px">歡迎回來</h2>
     <p class="muted small" style="margin:0 0 18px">登入後即可同步你的行事曆與個人設定。</p>
-    <div class="field"><label>電子郵件</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
-    <div class="field"><label>密碼</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 個字元"></div>
+    <div class="field"><label for="authEmail">電子郵件</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+    <div class="field"><label for="authPassword">密碼</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 個字元"></div>
     <div class="auth-actions">
       <button class="btn" id="loginBtn" type="button">登入</button>
       <button class="btn secondary" id="registerBtn" type="button">建立帳號</button>
@@ -1133,9 +1168,9 @@ body.layout-editorial .account-save-status{border-radius:4px}
       </div>
       <div class="top-actions">
         <div class="header-date" id="headerTodayDate"></div>
-        <button class="header-user" id="headerUserBtn" type="button" title="編輯用戶名與頭像" aria-label="編輯用戶名與頭像">
+        <button class="header-user" id="accountBtn" type="button" title="帳號設定" aria-label="帳號設定">
           <span class="header-username" id="headerUsername"></span>
-          <span class="avatar" id="accountBtn" aria-hidden="true">✦</span>
+          <span class="avatar" id="headerAvatar">✦</span>
         </button>
       </div>
     </header>
@@ -1217,10 +1252,12 @@ body.layout-editorial .account-save-status{border-radius:4px}
           <h2>待辦事項</h2>
           <button class="btn" type="button" onclick="openEditor('task')">＋ 新增待辦</button>
         </div>
-        <div class="stats task-stats" id="taskStats">
-          <div class="stat"><strong id="tasksTotalCount">0</strong><span>全部待辦</span></div>
-          <div class="stat"><strong id="tasksDoneCount">0</strong><span>已完成</span></div>
-          <div class="stat"><strong id="tasksOpenCount">0</strong><span>未完成</span></div>
+        <div class="card task-stats-card" id="taskStatsCard">
+          <div class="stats task-stats" id="taskStats">
+            <div class="stat"><strong id="tasksTotalCount">0</strong><span>全部待辦</span></div>
+            <div class="stat"><strong id="tasksDoneCount">0</strong><span>已完成</span></div>
+            <div class="stat"><strong id="tasksOpenCount">0</strong><span>未完成</span></div>
+          </div>
         </div>
         <div class="tabs" id="taskFilterTabs">
           <button class="tab" type="button" data-taskfilter="作業" aria-pressed="false">作業</button>
@@ -1451,98 +1488,98 @@ function genId(){
 function formatDateKey(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
+function normalizeDateStr(v){
+  if(!v)return "";
+  if(typeof v==="object"&&typeof v.toDate==="function"){
+    try{ return formatDateKey(v.toDate()); }catch(_){ return ""; }
+  }
+  const s=String(v).trim().replace(/\//g,"-");
+  const m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m)return `${m[1]}-${String(Number(m[2])).padStart(2,"0")}-${String(Number(m[3])).padStart(2,"0")}`;
+  return s;
+}
 function parseDateKey(ds){
-  const [y,m,d]=String(ds||"").split("-").map(Number);
-  if(!y||!m||!d)return new Date();
-  return new Date(y,m-1,d);
+  const norm=normalizeDateStr(ds);
+  const m=norm.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m)return new Date(NaN);
+  return new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
 }
 function today(){
   return formatDateKey(new Date());
 }
-function getWeekStart(dateObj){
-  const d=new Date(dateObj.getFullYear(),dateObj.getMonth(),dateObj.getDate());
-  const offset=(d.getDay()+6)%7; // 0 = 星期一 ... 6 = 星期日
-  d.setDate(d.getDate()-offset);
-  return d;
-}
-function addDays(dateObj,n){
-  const d=new Date(dateObj.getFullYear(),dateObj.getMonth(),dateObj.getDate());
+function addDays(dateLike,n){
+  const base=dateLike instanceof Date?new Date(dateLike.getFullYear(),dateLike.getMonth(),dateLike.getDate()):parseDateKey(dateLike);
+  const d=Number.isNaN(base.getTime())?new Date():base;
   d.setDate(d.getDate()+n);
   return d;
 }
+function getWeekStart(dateLike){
+  const base=dateLike instanceof Date?new Date(dateLike.getFullYear(),dateLike.getMonth(),dateLike.getDate()):parseDateKey(dateLike);
+  const d=Number.isNaN(base.getTime())?new Date():new Date(base.getFullYear(),base.getMonth(),base.getDate());
+  const offset=(d.getDay()+6)%7;
+  d.setDate(d.getDate()-offset);
+  return d;
+}
+function getWeekKey(dateLike){
+  return formatDateKey(getWeekStart(dateLike));
+}
 function getCurrentWeekKey(){
-  return formatDateKey(getWeekStart(new Date()));
+  return getWeekKey(new Date());
 }
-function shortMD(dateObj){
-  return `${dateObj.getMonth()+1}/${dateObj.getDate()}`;
+function diffWeeks(startKey,targetKey){
+  const a=getWeekStart(startKey);
+  const b=getWeekStart(targetKey);
+  const utcA=Date.UTC(a.getFullYear(),a.getMonth(),a.getDate());
+  const utcB=Date.UTC(b.getFullYear(),b.getMonth(),b.getDate());
+  return Math.round((utcB-utcA)/(7*86400000));
 }
-function mdText(dateObj){
-  return `${dateObj.getMonth()+1}月${dateObj.getDate()}日`;
-}
-function diffWeeksBetween(startKey,targetKey){
-  const [sy,sm,sd]=startKey.split("-").map(Number);
-  const [ty,tm,td]=targetKey.split("-").map(Number);
-  const diffDays=Math.round((Date.UTC(ty,tm-1,td)-Date.UTC(sy,sm-1,sd))/86400000);
-  return Math.floor(diffDays/7);
-}
-// 若使用者尚未手動設定學期第 1 週起始日，依月份推算預設起始週一
-function getDefaultSemesterStart(refDate=new Date()){
-  const y=refDate.getFullYear();
-  const m=refDate.getMonth()+1;
-  let anchor;
-  if(m>=8){
-    anchor=new Date(y,8,1); // 上學期：9 月第一個星期一
-  }else if(m===1){
-    anchor=new Date(y-1,8,1); // 1 月仍屬於前一年度上學期
-  }else{
-    anchor=new Date(y,1,16); // 下學期：2 月中旬後的星期一
+// 預設學期起始週（未手動設定時，以台灣常見學期起始計算，可於課表週次視窗隨時調整）
+function getDefaultSemesterStartKey(){
+  const now=new Date();
+  const y=now.getFullYear();
+  const m=now.getMonth()+1;
+  if(m>=9){
+    const sep1=new Date(y,8,1);
+    const firstMonOffset=(8-sep1.getDay())%7;
+    return formatDateKey(new Date(y,8,1+firstMonOffset));
   }
-  const day=anchor.getDay();
-  if(day!==1)anchor.setDate(anchor.getDate()+((8-day)%7));
-  return formatDateKey(anchor);
+  if(m===1){
+    const sep1=new Date(y-1,8,1);
+    const firstMonOffset=(8-sep1.getDay())%7;
+    return formatDateKey(new Date(y-1,8,1+firstMonOffset));
+  }
+  const feb1=new Date(y,1,1);
+  const firstMonOffset=(8-feb1.getDay())%7;
+  return formatDateKey(new Date(y,1,1+firstMonOffset+14));
 }
 function getSemesterStartKey(){
-  const saved=data?.settings?.semesterStart;
-  if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved)){
-    return formatDateKey(getWeekStart(parseDateKey(saved)));
-  }
-  return getDefaultSemesterStart(new Date());
+  const saved=normalizeDateStr(data?.settings?.semesterStart||"");
+  if(/^\d{4}-\d{2}-\d{2}$/.test(saved))return getWeekKey(saved);
+  return getDefaultSemesterStartKey();
 }
-function getWeekInfo(wk){
-  const start=getWeekStart(parseDateKey(wk));
+function getWeekMeta(weekKey){
+  const semKey=getSemesterStartKey();
+  const weekNum=diffWeeks(semKey,weekKey)+1;
+  const start=getWeekStart(weekKey);
   const end=addDays(start,6);
-  const semStart=getSemesterStartKey();
-  const diff=diffWeeksBetween(semStart,formatDateKey(start));
-  const title=diff>=0?`第 ${diff+1} 週`:`開學前 ${Math.abs(diff)} 週`;
-  const range=`${mdText(start)} – ${mdText(end)}`;
-  return {weekKey:formatDateKey(start),start,end,diff,weekNum:diff+1,title,range};
-}
-function getWeekdayLabelWithDate(wk,dayIdx){
-  const d=addDays(getWeekStart(parseDateKey(wk)),Number(dayIdx));
-  return `${days[Number(dayIdx)]}（${shortMD(d)}）`;
-}
-// 將舊版未標記 weekKey 的課程固定歸入本週，避免跨週後資料跑位
-function migrateLegacyClasses(target){
-  const currentWk=getCurrentWeekKey();
-  let changed=false;
-  target.classes=(target.classes||[]).map(c=>{
-    if(!c||c.weekKey)return c;
-    changed=true;
-    return {...c,weekKey:currentWk};
-  });
-  return changed;
+  const title=weekNum>=1?`第 ${weekNum} 週`:`開學前 ${1-weekNum} 週`;
+  const range=`${start.getMonth()+1}月${start.getDate()}日 – ${end.getMonth()+1}月${end.getDate()}日`;
+  const compactRange=`${start.getMonth()+1}/${start.getDate()} – ${end.getMonth()+1}/${end.getDate()}`;
+  return {weekNum,title,range,compactRange,start,end};
 }
 
 let data=cloneDefault(),
     currentUser=null,
     unsubscribe=null,
-    syncFallbackTimer=null,
+    initTimeoutTimer=null,
+    saveTimer=null,
+    pendingSaveResolvers=[],
     storageBackend="firestore",
     cloudReady=false,
     activePage="home",
-    taskFilter=null, // null 代表不篩選（顯示全部，包含舊分類項目）
-    selectedWeekKey=getCurrentWeekKey(),
+    taskFilter="", // 預設不選取分類按鈕，完整顯示全部待辦（含既有舊分類）
     selectedWeekday=(new Date().getDay()+6)%7,
+    selectedWeekKey=getCurrentWeekKey(),
     calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),
     selectedDate=today(),
     editing=null,
@@ -1551,39 +1588,302 @@ let data=cloneDefault(),
     deleteConfirmTimer=null,
     pendingAvatarDataUrl=null,
     avatarProcessingPromise=null,
-    avatarSelectSeq=0,
-    lastSyncUid=null,
-    accountSaveSeq=0;
-// ... existing code ... -->
+    avatarProcessingError="",
+    avatarSelectSeq=0;
+
+const iconSvg={
+  home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg>',
+  tasks:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 12 2.2 2.2L16 8.5M8 7h2"/></svg>',
+  timetable:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9h18M8 13h3M8 16.5h3M15 13h2"/></svg>',
+  events:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z"/></svg>'
+};
+const navItems=[["home","首頁"],["tasks","待辦"],["timetable","課表"],["events","行程"],["calendar","月曆"],["settings","設定"]];
+const days=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
+const shortDays=["一","二","三","四","五","六","日"];
+
+let toastTimer=null;
+function toast(s){
+  const el=$("toast");
+  if(!el)return;
+  el.textContent=s;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),2800);
+}
+function esc(s=""){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 function dateText(d){
-  if(!d)return "";
-  const dt=parseDateKey(d);
-  if(Number.isNaN(dt.getTime()))return String(d);
+  const ds=normalizeDateStr(d);
+  if(!ds)return "";
+  const dt=parseDateKey(ds);
+  if(Number.isNaN(dt.getTime()))return ds;
   return dt.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"short"});
 }
-// ... existing code ... -->
+function getDisplayName(){
+  const nick=String(data?.profile?.nickname||"").trim();
+  if(nick)return nick;
+  const email=String(currentUser?.email||"").trim();
+  if(email.includes("@"))return email.split("@")[0];
+  return email||"使用者";
+}
+
+function readLocalCache(uid){
+  try{
+    const raw=localStorage.getItem("moonlight_cache_"+uid);
+    return raw?JSON.parse(raw):null;
+  }catch(_){return null}
+}
+function writeLocalCache(uid,payload){
+  try{
+    localStorage.setItem("moonlight_cache_"+uid,JSON.stringify(payload));
+  }catch(_){}
+}
+function isLocalDirty(uid){
+  try{ return localStorage.getItem("moonlight_dirty_"+uid)==="1"; }catch(_){ return false; }
+}
+function setLocalDirty(uid,dirty){
+  try{
+    if(dirty)localStorage.setItem("moonlight_dirty_"+uid,"1");
+    else localStorage.removeItem("moonlight_dirty_"+uid);
+  }catch(_){}
+}
+function readPreferredBackend(uid){
+  try{
+    const b=localStorage.getItem("moonlight_backend_"+uid);
+    return (b==="firestore"||b==="rtdb")?b:"firestore";
+  }catch(_){return "firestore"}
+}
+function savePreferredBackend(uid,backend){
+  try{ localStorage.setItem("moonlight_backend_"+uid,backend); }catch(_){}
+}
+
+function describeSyncError(e){
+  const code=String(e?.code||"unknown");
+  if(code==="offline")return "目前沒有網路連線，請確認網路後再試。";
+  if(code.includes("PERMISSION_DENIED")||code.includes("permission-denied")){
+    return "雲端讀寫權限被拒，請檢查 Firebase 規則設定。";
+  }
+  if(code==="unavailable"||code==="failed-precondition"||code==="not-found"||code==="deadline-exceeded"){
+    return "無法連線至雲端資料庫或連線逾時，請檢查網路與資料庫狀態。";
+  }
+  if(code==="invalid-argument"||String(e?.message||"").includes("exceeds the maximum")){
+    return "資料或圖片檔案過大，請換一張較小的圖片再試。";
+  }
+  return e?.message||`錯誤代碼：${code}`;
+}
+
+function updateSyncStatusLabel(msg){
+  const el=$("syncStatus");
+  if(!el)return;
+  if(msg){ el.textContent=msg; return; }
+  if(!cloudReady){
+    el.textContent="目前暫存於本機，連線成功後會自動同步至帳號。";
+  }else if(storageBackend==="rtdb"){
+    el.textContent="已連線並同步至 Firebase Realtime Database。";
+  }else{
+    el.textContent="已連線並同步至 Cloud Firestore。";
+  }
+}
+
+function showSyncError(e){
+  cloudReady=false;
+  updateSyncStatusLabel("雲端尚未連線（資料已先保存在本機）。");
+  const box=$("syncAlert"), detail=$("syncAlertDetail");
+  if(!box||!detail)return;
+  detail.textContent=describeSyncError(e);
+  box.classList.add("show");
+}
+function hideSyncError(){
+  const box=$("syncAlert");
+  if(box)box.classList.remove("show");
+  updateSyncStatusLabel();
+}
+
+function setAccountSaveStatus(state,message){
+  const el=$("accountSaveStatus");
+  if(!el)return;
+  if(!state||!message){
+    el.style.display="none";
+    el.textContent="";
+    el.className="account-save-status";
+    return;
+  }
+  el.className=`account-save-status ${state}`;
+  el.textContent=message;
+  el.style.display="block";
+}
+
+function updateHeaderDate(){
+  const el=$("headerTodayDate");
+  if(!el)return;
+  const now=new Date();
+  el.textContent=`${now.getMonth()+1}/${now.getDate()}`;
+}
+
+function renderAvatarBtn(){
+  const avatarEl=$("headerAvatar");
+  const nameEl=$("headerUsername");
+  const av=data?.profile?.avatar;
+  if(avatarEl){
+    if(av){
+      avatarEl.innerHTML=`<img src="${esc(av)}" alt="個人頭像" onerror="this.remove();this.parentNode.textContent='✦';">`;
+    }else{
+      avatarEl.textContent="✦";
+    }
+  }
+  if(nameEl){
+    const displayName=getDisplayName();
+    nameEl.textContent=displayName;
+    nameEl.title=displayName;
+  }
+}
+
+function resetPendingAvatar(){
+  avatarSelectSeq++;
+  pendingAvatarDataUrl=null;
+  avatarProcessingPromise=null;
+  avatarProcessingError="";
+  const input=$("avatarFile");
+  if(input)input.value="";
+  const nameEl=$("avatarFileName");
+  if(nameEl){
+    nameEl.textContent="尚未選擇檔案";
+    nameEl.classList.remove("selected");
+    nameEl.removeAttribute("title");
+  }
+}
+
+// 確保待辦／課程／行程陣列型別一致，且每筆項目皆具備唯一非空字串 id 以利編輯覆蓋
+function getListByType(type){
+  const key=type==="task"?"tasks":type==="class"?"classes":"events";
+  if(!Array.isArray(data[key])){
+    data[key]=toList(data[key]).filter(x=>x&&typeof x==="object");
+  }
+  const seen=new Set();
+  data[key].forEach(item=>{
+    if(!item||typeof item!=="object")return;
+    const cur=String(item.id??"").trim();
+    if(!cur||seen.has(cur)){
+      item.id=genId();
+    }else{
+      item.id=cur;
+    }
+    seen.add(item.id);
+    if(type==="event"||type==="task"){
+      if(item.date)item.date=normalizeDateStr(item.date);
+    }
+  });
+  return data[key];
+}
+
+// 將既有未標記週次的舊課程固定歸屬至本週，避免切換他週時重複出現
+function migrateLegacyClasses(){
+  const curWeek=getCurrentWeekKey();
+  let changed=false;
+  const arr=getListByType("class");
+  arr.forEach(c=>{
+    if(c&&!c.weekKey){
+      c.weekKey=curWeek;
+      changed=true;
+    }
+  });
+  return changed;
+}
+
+function renderSettings(){
+  const s=data.settings||defaultData.settings;
+  const themeHost=$("themeChoices");
+  if(themeHost){
+    themeHost.innerHTML=Object.entries(themes).map(([id,t])=>
+      `<button class="choice-pill ${s.theme===id?"active":""}" type="button" onclick="setSetting('theme','${id}')">
+        <span class="theme-dot" style="background:linear-gradient(135deg,${t.surface} 48%,${t.accent} 52%)"></span>
+        <span>${t.name}</span>
+      </button>`
+    ).join("");
+  }
+  const layoutHost=$("layoutChoices");
+  if(layoutHost){
+    layoutHost.innerHTML=layoutDefs.map(([id,title,desc])=>
+      `<button class="layout-option ${s.layout===id?"active":""}" type="button" onclick="setSetting('layout','${id}')">
+        <strong>${title}</strong>
+        <span>${desc}</span>
+      </button>`
+    ).join("");
+  }
+  const motionEl=$("motionSelect");
+  if(motionEl)motionEl.value=String(s.motion??260);
+
+  const base=themes[s.theme]||themes.cream, c=s.custom||{};
+  if($("customBg"))$("customBg").value=c.bg||base.bg;
+  if($("customSurface"))$("customSurface").value=c.surface||base.surface;
+  if($("customText"))$("customText").value=c.text||base.text;
+  if($("customAccent"))$("customAccent").value=c.accent||base.accent;
+  updateSyncStatusLabel();
+}
+
+function applySettings(skipRenderSettings=false){
+  const s=data.settings||defaultData.settings;
+  const base=themes[s.theme]||themes.cream;
+  const c=s.custom||{};
+  const root=document.documentElement;
+  const map={bg:"--bg",surface:"--surface",surface2:"--surface2",text:"--text",muted:"--muted",accent:"--accent",accentText:"--accentText",line:"--line"};
+  Object.entries({...base,...c}).forEach(([k,v])=>{if(map[k])root.style.setProperty(map[k],v)});
+  root.style.setProperty("--motion",(s.motion??260)+"ms");
+  document.body.classList.remove("layout-minimal","layout-editorial","layout-glass");
+  document.body.classList.add("layout-"+(s.layout||"minimal"));
+  renderNav();
+  if(!skipRenderSettings)renderSettings();
+}
+
+function setSetting(k,v){
+  if(!data.settings)data.settings={...defaultData.settings};
+  data.settings[k]=v;
+  if(k==="theme")data.settings.custom=null;
+  applySettings();
+  saveData(true);
+}
+
+function renderNav(){
+  const host=$("bottomNav");
+  if(!host)return;
+  host.innerHTML="";
+  navItems.forEach(([id,label])=>{
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="nav-link"+(activePage===id?" active":"");
+    btn.innerHTML=iconSvg[id]||"";
+    btn.setAttribute("aria-label",label);
+    btn.setAttribute("title",label);
+    btn.onclick=()=>showPage(id);
+    host.appendChild(btn);
+  });
+}
+
 function showPage(id){
   activePage=id;
   $("mainApp").classList.toggle("home-active",id==="home");
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
   renderNav();
   if(id==="tasks")renderTasks();
+  if(id==="timetable")renderClasses();
   if(id==="events")renderEvents();
   if(id==="settings")renderSettings();
   if(id==="calendar")renderCalendar("fullCalendar",true);
-  if(id==="timetable")renderClasses();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function renderHome(){
   updateHeaderDate();
   const t=today();
-  const currentWk=getCurrentWeekKey();
-  const tasks=toList(data.tasks).filter(x=>x&&typeof x==="object");
-  // 首頁今日課程僅統計「本週」的當天課程，避免混入其他週次內容
-  const classes=toList(data.classes).filter(c=>c&&(c.weekKey||currentWk)===currentWk&&Number(c.day)===((new Date().getDay()+6)%7));
-  const allEvents=toList(data.events).filter(e=>e&&typeof e==="object");
-  const events=allEvents.filter(e=>String(e.date||"")===t);
+  const curWeek=getCurrentWeekKey();
+  const tasks=getListByType("task");
+  const todayWd=(new Date().getDay()+6)%7;
+  const classes=getListByType("class").filter(c=>c.weekKey===curWeek&&Number(c.day)===todayWd);
+  const allEvents=getListByType("event");
+  const events=allEvents.filter(e=>normalizeDateStr(e.date)===t);
 
   $("todayLabel").textContent=new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
   $("todayDate").textContent=dateText(t);
@@ -1592,61 +1892,72 @@ function renderHome(){
   $("eventCount").textContent=events.length;
 
   $("homeTasks").innerHTML=tasks.filter(x=>!x.done).slice(0,4).map(taskRow).join("")||'<div class="empty">今天沒有待辦事項，享受一點留白吧。</div>';
-  $("homeEvents").innerHTML=allEvents
-    .filter(e=>String(e.date||"")>=t)
-    .sort((a,b)=>{
-      const dx=String(a.date||""), dy=String(b.date||"");
-      if(dx!==dy)return dx.localeCompare(dy);
-      return String(a.time||"").localeCompare(String(b.time||""));
+  const upcoming=allEvents
+    .filter(e=>{
+      const ds=normalizeDateStr(e.date);
+      return ds&&ds>=t;
     })
-    .slice(0,4)
-    .map(e=>{
-      const safeId=esc(String(e.id??""));
-      return `<div class="item">
-        <div class="item-main" data-edit-type="event" data-edit-id="${safeId}">
-          <div class="item-title">${esc(e.title||"未命名行程")}</div>
-          <div class="item-meta">${esc(dateText(e.date))} ${esc(e.time||"")}</div>
-        </div>
-        <button class="icon-btn" type="button" data-edit-type="event" data-edit-id="${safeId}" aria-label="編輯">···</button>
-      </div>`;
-    }).join("")||'<div class="empty">目前沒有近期行程。</div>';
+    .sort((a,b)=>normalizeDateStr(a.date).localeCompare(normalizeDateStr(b.date))||String(a.time||"").localeCompare(String(b.time||"")))
+    .slice(0,4);
+  $("homeEvents").innerHTML=upcoming.map(e=>`
+    <div class="item">
+      <div class="item-main" data-edit-type="event" data-edit-id="${esc(e.id)}">
+        <div class="item-title">${esc(e.title)}</div>
+        <div class="item-meta">${esc(dateText(e.date))} ${esc(e.time||"")}</div>
+      </div>
+      <button class="icon-btn" type="button" data-edit-type="event" data-edit-id="${esc(e.id)}" aria-label="編輯">···</button>
+    </div>`).join("")||'<div class="empty">目前沒有近期行程。</div>';
   renderCalendar("homeCalendar",false);
 }
 
 function taskRow(t){
-  const safeId=esc(String(t.id??""));
-  const isDone=Boolean(t.done);
-  return `<div class="item ${isDone?"done":""}">
-    <input class="check" type="checkbox" ${isDone?"checked":""} data-toggle-task="${safeId}" aria-label="標記${isDone?"未完成":"已完成"}">
-    <div class="item-main" data-edit-type="task" data-edit-id="${safeId}">
+  const done=Boolean(t.done);
+  const id=String(t.id||"");
+  const cat=String(t.category||"").trim();
+  const dt=dateText(t.date);
+  const meta=[dt,cat].filter(Boolean).join(" · ");
+  return `<div class="item ${done?"done":""}">
+    <input class="check" type="checkbox" ${done?"checked":""} data-task-toggle-id="${esc(id)}" aria-label="${done?"標記為未完成":"標記為已完成"}">
+    <div class="item-main" data-edit-type="task" data-edit-id="${esc(id)}">
       <div class="item-title-row">
-        <span class="item-title">${esc(t.title||"未命名待辦")}</span>
-        ${isDone?'<span class="done-badge">✓ 已完成</span>':""}
+        <div class="item-title">${esc(t.title)}</div>
+        ${done?'<span class="done-badge">✓ 已完成</span>':""}
       </div>
-      <div class="item-meta">${esc(dateText(t.date))} ${esc(t.category||"")}</div>
+      ${meta?`<div class="item-meta">${esc(meta)}</div>`:""}
     </div>
-    <button class="icon-btn" type="button" data-edit-type="task" data-edit-id="${safeId}" aria-label="編輯">···</button>
+    <button class="icon-btn" type="button" data-edit-type="task" data-edit-id="${esc(id)}" aria-label="編輯">···</button>
   </div>`;
 }
 
-function renderTasks(){
-  const all=toList(data.tasks).filter(t=>t&&typeof t==="object");
-  const total=all.length;
-  const doneCount=all.filter(t=>Boolean(t.done)).length;
-  const openCount=total-doneCount;
+function syncTaskFilterTabs(){
+  document.querySelectorAll("[data-taskfilter]").forEach(btn=>{
+    const active=btn.dataset.taskfilter===taskFilter;
+    btn.classList.toggle("active",active);
+    btn.setAttribute("aria-pressed",active?"true":"false");
+  });
+}
 
-  if($("tasksTotalCount"))$("tasksTotalCount").textContent=total;
+function renderTasks(){
+  syncTaskFilterTabs();
+  const allTasks=getListByType("task");
+  const totalCount=allTasks.length;
+  const doneCount=allTasks.filter(t=>Boolean(t.done)).length;
+  const openCount=totalCount-doneCount;
+
+  if($("tasksTotalCount"))$("tasksTotalCount").textContent=totalCount;
   if($("tasksDoneCount"))$("tasksDoneCount").textContent=doneCount;
   if($("tasksOpenCount"))$("tasksOpenCount").textContent=openCount;
 
-  // 僅保留「作業」「報告」「考試」按鈕；未選取時顯示全部項目（含原有其他分類）
-  // 未完成優先排在上方，已完成項目集中排在下方，各自依日期排序
-  const a=all
+  // 若未選取按鈕則保留所有項目（含其他舊分類），點選後僅顯示該分類
+  const a=allTasks
     .filter(t=>!taskFilter||String(t.category||"").trim()===taskFilter)
     .sort((x,y)=>{
-      const doneDiff=Number(Boolean(x.done))-Number(Boolean(y.done));
-      if(doneDiff!==0)return doneDiff;
-      return String(x.date||"").localeCompare(String(y.date||""));
+      const dx=normalizeDateStr(x.date);
+      const dy=normalizeDateStr(y.date);
+      if(dx&&dy)return dx.localeCompare(dy);
+      if(dx)return -1;
+      if(dy)return 1;
+      return 0;
     });
 
   let filterInfo="";
@@ -1655,81 +1966,158 @@ function renderTasks(){
     const fOpen=a.length-fDone;
     filterInfo=`<div class="small muted task-filter-summary">目前顯示「${esc(taskFilter)}」：共 ${a.length} 項（已完成 ${fDone}／未完成 ${fOpen}）</div>`;
   }
-  const emptyText=taskFilter?`目前沒有「${esc(taskFilter)}」事項。`:"這裡還沒有事項。";
-  $("taskList").innerHTML=filterInfo+(a.map(taskRow).join("")||`<div class="empty">${emptyText}</div>`);
+  const openItems=a.filter(t=>!t.done);
+  const doneItems=a.filter(t=>Boolean(t.done));
+  let listHtml="";
+  if(a.length===0){
+    const emptyText=taskFilter?`目前沒有「${esc(taskFilter)}」事項。`:"這裡還沒有事項。";
+    listHtml=`<div class="empty">${emptyText}</div>`;
+  }else if(openItems.length>0&&doneItems.length>0){
+    listHtml=openItems.map(taskRow).join("")+
+      `<div class="task-group-divider">已完成（${doneItems.length}）</div>`+
+      doneItems.map(taskRow).join("");
+  }else{
+    listHtml=a.map(taskRow).join("");
+  }
+  $("taskList").innerHTML=filterInfo+listHtml;
 }
 
 function toggleTask(id,v){
-  const list=getListByType("task");
-  const x=list.find(t=>t&&String(t.id)===String(id));
-  if(x){x.done=Boolean(v);renderAll();saveData(true);}
+  const x=getListByType("task").find(t=>String(t.id)===String(id));
+  if(x){
+    x.done=Boolean(v);
+    renderAll();
+    saveData(true);
+    toast(x.done?"已完成":"已標記為未完成");
+  }
 }
-// ... existing code ... -->
-  // 不同週次課程獨立過濾（未標記 weekKey 的舊資料暫視為本週）
-  const a=toList(data.classes)
-    .filter(c=>c&&(c.weekKey||currentWk)===info.weekKey&&Number(c.day)===selectedWeekday)
+
+function changeWeek(delta){
+  selectedWeekKey=formatDateKey(addDays(selectedWeekKey,delta*7));
+  renderClasses();
+}
+function jumpThisWeek(){
+  selectedWeekKey=getCurrentWeekKey();
+  selectedWeekday=(new Date().getDay()+6)%7;
+  renderClasses();
+}
+
+function renderClasses(){
+  const curWeek=getCurrentWeekKey();
+  const meta=getWeekMeta(selectedWeekKey);
+  if($("weekTitle"))$("weekTitle").textContent=meta.title;
+  if($("weekRange"))$("weekRange").textContent=meta.range;
+  if($("thisWeekBtn"))$("thisWeekBtn").style.display=selectedWeekKey===curWeek?"none":"inline-flex";
+
+  const todayStr=today();
+  const weekStart=getWeekStart(selectedWeekKey);
+  $("weekdayTabs").innerHTML=shortDays.map((d,i)=>{
+    const dayDate=addDays(weekStart,i);
+    const ds=formatDateKey(dayDate);
+    const isToday=ds===todayStr;
+    return `<button class="tab ${i===selectedWeekday?"active":""} ${isToday?"is-today":""}" type="button" onclick="selectedWeekday=${i};renderClasses()" aria-label="${days[i]} ${dayDate.getMonth()+1}月${dayDate.getDate()}日">
+      <span class="wd-name">${d}</span>
+      <span class="wd-date">${dayDate.getMonth()+1}/${dayDate.getDate()}</span>
+    </button>`;
+  }).join("");
+
+  // 僅顯示「目前週次 + 所選星期」的課程，各週次完全獨立互不影響
+  const a=getListByType("class")
+    .filter(c=>c.weekKey===selectedWeekKey&&Number(c.day)===selectedWeekday)
     .sort((x,y)=>String(x.start||"").localeCompare(String(y.start||"")));
 
-  $("classList").innerHTML=a.map(c=>{
-    const safeId=esc(String(c.id??""));
-    return `<div class="item">
-      <div class="item-main" data-edit-type="class" data-edit-id="${safeId}">
-        <div class="item-title">${esc(c.title||"未命名課程")}</div>
+  $("classList").innerHTML=a.map(c=>`
+    <div class="item">
+      <div class="item-main" data-edit-type="class" data-edit-id="${esc(c.id)}">
+        <div class="item-title">${esc(c.title)}</div>
         <div class="item-meta">${esc(c.start||"")} – ${esc(c.end||"")}　${esc(c.place||"")}</div>
         ${c.note?`<div class="item-meta">${esc(c.note)}</div>`:""}
       </div>
-      <button class="icon-btn" type="button" data-edit-type="class" data-edit-id="${safeId}" aria-label="編輯">···</button>
-    </div>`;
-  }).join("")||'<div class="empty">這一天還沒有課程，按右上角新增。</div>';
+      <button class="icon-btn" type="button" data-edit-type="class" data-edit-id="${esc(c.id)}" aria-label="編輯">···</button>
+    </div>`).join("")||'<div class="empty">這一天還沒有課程，按右上角新增。</div>';
 }
 
 function renderEvents(){
-  const host=$("eventList");
-  if(!host)return;
-  const a=toList(data.events)
-    .filter(e=>e&&typeof e==="object")
-    .sort((x,y)=>{
-      const dx=String(x.date||""), dy=String(y.date||"");
-      if(dx!==dy)return dx.localeCompare(dy);
-      return String(x.time||"").localeCompare(String(y.time||""));
-    });
-  host.innerHTML=a.map(e=>{
-    const safeId=esc(String(e.id??""));
-    return `<div class="item">
-      <div class="item-main" data-edit-type="event" data-edit-id="${safeId}">
-        <div class="item-title">${esc(e.title||"未命名行程")}</div>
-        <div class="item-meta">${esc(dateText(e.date))} ${esc(e.time||"")} ${esc(e.place||"")}</div>
+  const a=[...getListByType("event")].sort((x,y)=>{
+    const dx=normalizeDateStr(x.date);
+    const dy=normalizeDateStr(y.date);
+    if(dx&&dy){
+      const cmp=dx.localeCompare(dy);
+      if(cmp!==0)return cmp;
+    }else if(dx){
+      return -1;
+    }else if(dy){
+      return 1;
+    }
+    return String(x.time||"").localeCompare(String(y.time||""));
+  });
+  $("eventList").innerHTML=a.map(e=>`
+    <div class="item">
+      <div class="item-main" data-edit-type="event" data-edit-id="${esc(e.id)}">
+        <div class="item-title">${esc(e.title)}</div>
+        <div class="item-meta">${esc([dateText(e.date),e.time||"",e.place||""].filter(Boolean).join(" "))}</div>
         ${e.note?`<div class="item-meta">${esc(e.note)}</div>`:""}
       </div>
-      <button class="icon-btn" type="button" data-edit-type="event" data-edit-id="${safeId}" aria-label="編輯">···</button>
-    </div>`;
-  }).join("")||'<div class="empty">還沒有安排任何行程。</div>';
+      <button class="icon-btn" type="button" data-edit-type="event" data-edit-id="${esc(e.id)}" aria-label="編輯">···</button>
+    </div>`).join("")||'<div class="empty">還沒有安排任何行程。</div>';
 }
-// ... existing code ... -->
+
+function renderCalendar(target,full){
+  const host=$(target);
+  if(!host)return;
+  const y=calendarMonth.getFullYear(),
+        m=calendarMonth.getMonth(),
+        first=(new Date(y,m,1).getDay()+6)%7,
+        count=new Date(y,m+1,0).getDate(),
+        evdays=new Set([
+          ...getListByType("event").map(e=>normalizeDateStr(e.date)),
+          ...getListByType("task").map(t=>normalizeDateStr(t.date))
+        ].filter(Boolean));
+  let html=`<div class="calendar-head">
+    <button class="icon-btn bordered" type="button" onclick="changeMonth(-1,'${target}',${full})" aria-label="上個月">‹</button>
+    <strong>${y} 年 ${m+1} 月</strong>
+    <button class="icon-btn bordered" type="button" onclick="changeMonth(1,'${target}',${full})" aria-label="下個月">›</button>
+  </div>
+  <div class="calendar-grid">${["一","二","三","四","五","六","日"].map(x=>`<div class="weekday">${x}</div>`).join("")}`;
+  for(let i=0;i<first;i++)html+='<div class="day muted-day"></div>';
+  for(let d=1;d<=count;d++){
+    const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    html+=`<button class="day ${ds===today()?"today":""} ${ds===selectedDate?"selected":""} ${evdays.has(ds)?"has-event":""}" type="button" onclick="selectDate('${ds}','${target}',${full})">${d}</button>`;
+  }
+  html+='</div>';
+  host.innerHTML=html;
+  if(full)renderSelectedDay();
+}
+
+function changeMonth(n,target,full){
+  calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+n,1);
+  selectedDate=`${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth()+1).padStart(2,"0")}-01`;
+  renderCalendar(target,full);
+}
+function selectDate(ds,target,full){selectedDate=ds;renderCalendar(target,full)}
+
 function renderSelectedDay(){
-  const tasks=toList(data.tasks).filter(t=>t&&t.date===selectedDate);
-  const events=toList(data.events).filter(e=>e&&e.date===selectedDate);
-  const row=(type,item,meta,done=false)=>{
-    const safeId=esc(String(item.id??""));
-    return `<div class="item ${done?"done":""}">
-      <div class="item-main" data-edit-type="${type}" data-edit-id="${safeId}">
+  const tasks=getListByType("task").filter(t=>normalizeDateStr(t.date)===selectedDate);
+  const events=getListByType("event").filter(e=>normalizeDateStr(e.date)===selectedDate);
+  const row=(type,item,meta)=>`
+    <div class="item ${type==="task"&&item.done?"done":""}">
+      <div class="item-main" data-edit-type="${type}" data-edit-id="${esc(item.id)}">
         <div class="item-title-row">
-          <span class="item-title">${esc(item.title||"")}</span>
-          ${done?'<span class="done-badge">✓ 已完成</span>':""}
+          <div class="item-title">${esc(item.title)}</div>
+          ${type==="task"&&item.done?'<span class="done-badge">✓ 已完成</span>':""}
         </div>
         <div class="item-meta">${esc(meta||"")}</div>
       </div>
-      <button class="icon-btn" type="button" title="編輯" data-edit-type="${type}" data-edit-id="${safeId}">···</button>
+      <button class="icon-btn" type="button" title="編輯" data-edit-type="${type}" data-edit-id="${esc(item.id)}">···</button>
     </div>`;
-  };
   let html=`<div class="section-head" style="margin-bottom:12px">
-    <h3>${dateText(selectedDate)} · 當日安排</h3>
+    <h3>${esc(dateText(selectedDate))} · 當日安排</h3>
     <div class="row">
       <button class="btn secondary smallbtn" type="button" onclick="openEditor('task','${selectedDate}')">＋ 待辦</button>
       <button class="btn secondary smallbtn" type="button" onclick="openEditor('event','${selectedDate}')">＋ 行程</button>
     </div>
   </div>`;
-  html+=`<div class="small muted" style="margin:10px 0 4px">待辦事項</div>`+(tasks.map(t=>row("task",t,`${t.done?"已完成":"未完成"} ${t.category||""}`,Boolean(t.done))).join("")||'<div class="empty">沒有待辦事項</div>');
+  html+=`<div class="small muted" style="margin:10px 0 4px">待辦事項</div>`+(tasks.map(t=>row("task",t,`${t.done?"已完成":"未完成"} ${t.category||""}`)).join("")||'<div class="empty">沒有待辦事項</div>');
   html+=`<div class="small muted" style="margin:14px 0 4px">行程</div>`+(events.map(e=>row("event",e,`${e.time||""} ${e.place||""} ${e.note||""}`)).join("")||'<div class="empty">沒有行程</div>');
   $("selectedDayEvents").innerHTML=html;
 }
@@ -1740,68 +2128,127 @@ function jumpToday(){
   renderCalendar("fullCalendar",true);
 }
 
-// 隔離各區塊渲染錯誤，確保單一區塊異常不會中斷行程頁等其他頁面更新
 function renderAll(){
-  const renderers=[
-    ["renderHome",renderHome],
-    ["renderTasks",renderTasks],
-    ["renderClasses",renderClasses],
-    ["renderEvents",renderEvents],
-    ["renderHeaderUser",renderHeaderUser]
-  ];
-  renderers.forEach(([name,fn])=>{
-    try{fn();}catch(err){console.error(name+" failed:",err);}
-  });
+  try{ renderHome(); }catch(e){ console.error("renderHome error:",e); }
+  try{ renderTasks(); }catch(e){ console.error("renderTasks error:",e); }
+  try{ renderClasses(); }catch(e){ console.error("renderClasses error:",e); }
+  try{ renderEvents(); }catch(e){ console.error("renderEvents error:",e); }
+  try{ renderAvatarBtn(); }catch(e){ console.error("renderAvatarBtn error:",e); }
   if(activePage==="calendar"){
-    try{renderCalendar("fullCalendar",true);}catch(err){console.error("renderCalendar failed:",err);}
+    try{ renderCalendar("fullCalendar",true); }catch(e){ console.error("renderCalendar error:",e); }
   }
 }
 
-// 確保待辦／課程／行程陣列型別一致
-function getListByType(type){
-  if(type==="task"){
-    if(!Array.isArray(data.tasks))data.tasks=toList(data.tasks);
-    return data.tasks;
-  }
-  if(type==="class"){
-    if(!Array.isArray(data.classes))data.classes=toList(data.classes);
-    return data.classes;
-  }
-  if(!Array.isArray(data.events))data.events=toList(data.events);
-  return data.events;
+function resetDeleteBtn(){
+  const btn=$("deleteItemBtn");
+  if(!btn)return;
+  btn.textContent="刪除";
+  btn.classList.remove("confirming");
+  delete btn.dataset.confirm;
+  btn.onclick=null;
+  clearTimeout(deleteConfirmTimer);
 }
-// ... existing code ... -->
-function openEditor(type,date,editId=null){
-  editing={type,id:editId!==null&&editId!==undefined?String(editId):null};
-  $("editorTitle").textContent=({task:"新增待辦",event:"新增行程",class:"新增課程"})[type];
+
+function setEditorTaskCategory(cat,preserveLegacy=false){
+  const input=$("taskCategoryInput");
+  const hint=$("legacyCategoryHint");
+  const val=String(cat||"").trim();
+  if(input)input.value=val;
+  document.querySelectorAll("[data-cat-choice]").forEach(b=>{
+    const isActive=b.dataset.catChoice===val;
+    b.classList.toggle("active",isActive);
+    b.setAttribute("aria-pressed",isActive?"true":"false");
+  });
+  if(hint){
+    if(preserveLegacy&&val&&!TASK_CATEGORIES.includes(val)){
+      hint.textContent=`目前保留原分類：${val}（點選上方按鈕可變更）`;
+      hint.style.display="block";
+    }else{
+      hint.textContent="";
+      hint.style.display="none";
+    }
+  }
+}
+
+// 編輯視窗開啟函式（傳入 editId 時直接維持編輯狀態，避免覆蓋回新增模式）
+function openEditor(type,date=null,editId=null){
+  const resolvedId=editId!==null&&editId!==undefined&&String(editId)!==""?String(editId):null;
+  editing={type,id:resolvedId};
+  $("editorTitle").textContent=(resolvedId?"編輯":"新增")+({task:"待辦",event:"行程",class:"課程"})[type];
   resetDeleteBtn();
   $("deleteItemBtn").style.display="none";
-// ... existing code ... -->
+  let fields="";
+  if(type==="task"){
+    const defaultCat=(!resolvedId&&taskFilter)?taskFilter:"";
+    fields=`<div class="field"><label>事項名稱</label><input name="title" required></div>
+      <div class="field"><label>日期</label><input name="date" type="date" value="${date||today()}"></div>
+      <div class="field">
+        <label>分類</label>
+        <input type="hidden" name="category" id="taskCategoryInput" value="${esc(defaultCat)}">
+        <div class="tabs" style="margin-bottom:0">
+          ${TASK_CATEGORIES.map(cat=>`<button class="tab ${defaultCat===cat?"active":""}" type="button" data-cat-choice="${cat}" aria-pressed="${defaultCat===cat?"true":"false"}">${cat}</button>`).join("")}
+        </div>
+        <div class="small muted" id="legacyCategoryHint" style="display:none;margin-top:6px"></div>
+      </div>
+      <div class="field"><label>備註</label><textarea name="note"></textarea></div>`;
+  }else if(type==="event"){
+    fields=`<div class="field"><label>行程名稱</label><input name="title" required></div>
+      <div class="form-grid">
+        <div class="field"><label>日期</label><input name="date" type="date" value="${date||today()}" required></div>
+        <div class="field"><label>時間</label><input name="time" type="time"></div>
+      </div>
+      <div class="field"><label>地點</label><input name="place"></div>
+      <div class="field"><label>備註</label><textarea name="note"></textarea></div>`;
+  }else if(type==="class"){
+    const meta=getWeekMeta(selectedWeekKey);
+    fields=`<input type="hidden" name="weekKey" value="${selectedWeekKey}">
+      <div class="small muted" id="classWeekHint" style="margin:-4px 0 12px">所屬週次：${meta.title}（${meta.compactRange}）</div>
+      <div class="field"><label>課程名稱</label><input name="title" required></div>
+      <div class="form-grid">
+        <div class="field"><label>星期</label><select name="day">${days.map((d,i)=>`<option value="${i}" ${i===selectedWeekday?"selected":""}>${d}</option>`).join("")}</select></div>
+        <div class="field"><label>教室／地點</label><input name="place"></div>
+        <div class="field"><label>開始時間</label><input name="start" type="time"></div>
+        <div class="field"><label>結束時間</label><input name="end" type="time"></div>
+      </div>
+      <div class="field"><label>課程內容／進度</label><textarea name="note"></textarea></div>`;
+  }
   $("editorFields").innerHTML=fields;
-  if(type==="task"&&!editing.id){
-    syncTaskCategoryPicker(taskFilter||"");
+  if(type==="task"){
+    document.querySelectorAll("[data-cat-choice]").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        const cur=$("taskCategoryInput")?.value||"";
+        setEditorTaskCategory(cur===btn.dataset.catChoice?"":btn.dataset.catChoice,false);
+      });
+    });
   }
   $("editorModal").classList.add("open");
 }
 
 function editItem(type,id){
+  const targetId=String(id??"");
   const arr=getListByType(type);
-  const item=arr.find(x=>x&&String(x.id)===String(id));
+  const item=arr.find(x=>x&&String(x.id)===targetId);
   if(!item)return;
-  // 將原有 id 直接傳入 openEditor，避免編輯狀態被重置成新增而產生重複資料
-  openEditor(type,item.date||null,item.id);
-  $("editorTitle").textContent="編輯"+({task:"待辦",event:"行程",class:"課程"})[type];
+  // 關鍵修正：將 item.id 直接傳入 openEditor，確保 editing.id 不會被清空成 null
+  openEditor(type,null,item.id);
   const form=$("editorForm");
   Object.entries(item).forEach(([k,v])=>{
     const el=form.elements[k];
-    if(el&&"value" in el)el.value=(v??"");
+    if(!el)return;
+    if(k==="date")el.value=normalizeDateStr(v);
+    else el.value=v??"";
   });
   if(type==="task"){
-    syncTaskCategoryPicker(item.category||"");
+    setEditorTaskCategory(item.category||"",true);
   }else if(type==="class"){
-    const wk=item.weekKey||getCurrentWeekKey();
-    if(form.elements.weekKey)form.elements.weekKey.value=wk;
-    syncClassWeekUI(wk);
+    const wk=item.weekKey||selectedWeekKey;
+    const wkInput=form.elements["weekKey"];
+    if(wkInput)wkInput.value=wk;
+    const hint=$("classWeekHint");
+    if(hint){
+      const meta=getWeekMeta(wk);
+      hint.textContent=`所屬週次：${meta.title}（${meta.compactRange}）`;
+    }
   }
   const delBtn=$("deleteItemBtn");
   delBtn.style.display="inline-flex";
@@ -1814,13 +2261,19 @@ function editItem(type,id){
       deleteConfirmTimer=setTimeout(resetDeleteBtn,3200);
       return;
     }
-    const idx=arr.findIndex(x=>x&&String(x.id)===String(item.id));
-    if(idx>=0)arr.splice(idx,1);
-    resetDeleteBtn();
-    closeModal("editorModal");
-    renderAll();
-    saveData(true);
-    toast("已刪除");
+    const idx=arr.findIndex(x=>x&&String(x.id)===targetId);
+    if(idx>=0){
+      arr.splice(idx,1);
+      resetDeleteBtn();
+      closeModal("editorModal");
+      renderAll();
+      saveData(true);
+      toast("已刪除");
+    }else{
+      resetDeleteBtn();
+      closeModal("editorModal");
+      toast("找不到要刪除的項目");
+    }
   };
 }
 
@@ -1835,6 +2288,14 @@ $("editorForm").onsubmit=e=>{
     toast("請輸入名稱");
     return;
   }
+  if("date" in obj)obj.date=normalizeDateStr(obj.date);
+  if("time" in obj)obj.time=String(obj.time||"").trim();
+  if("place" in obj)obj.place=String(obj.place||"").trim();
+  if("note" in obj)obj.note=String(obj.note||"").trim();
+  if("category" in obj)obj.category=String(obj.category||"").trim();
+  if(type==="event"&&!obj.date){
+    obj.date=selectedDate||today();
+  }
   obj.id=isEdit?String(editing.id):genId();
   const arr=getListByType(type);
   const existingIdx=isEdit?arr.findIndex(x=>x&&String(x.id)===obj.id):-1;
@@ -1843,7 +2304,7 @@ $("editorForm").onsubmit=e=>{
   }else if(type==="class"){
     obj.weekKey=obj.weekKey||(existingIdx>=0&&arr[existingIdx].weekKey)||selectedWeekKey||getCurrentWeekKey();
   }
-  // 編輯時直接覆蓋原本項目（保留既有未表單化的欄位），不再新增重複資料
+  // 編輯時直接覆蓋原本項目（保留既有未表單化的欄位），不再另外新增重複資料
   if(existingIdx>=0){
     arr[existingIdx]={...arr[existingIdx],...obj};
   }else{
@@ -1852,7 +2313,13 @@ $("editorForm").onsubmit=e=>{
   closeModal("editorModal");
   renderAll();
   saveData(true);
-  toast(existingIdx>=0?"已更新":"已儲存");
+  if(existingIdx>=0){
+    toast("已更新");
+  }else if(isEdit){
+    toast("原項目已不存在，已重新新增");
+  }else{
+    toast("已儲存");
+  }
 };
 
 function closeModal(id){
@@ -1862,78 +2329,217 @@ function closeModal(id){
     resetDeleteBtn();
   }
   if(id==="accountModal"){
-    accountSaveSeq++;
     resetPendingAvatar();
     setAccountSaveStatus(null,"");
-    const sb=$("saveAccount");
-    if(sb){sb.disabled=false;sb.textContent="儲存資料";}
   }
 }
 
-// 統一委派處理項目點擊編輯與待辦勾選，避免特殊字元影響事件綁定
-$("mainApp")?.addEventListener("click",e=>{
-  const target=e.target.closest("[data-edit-type]");
-  if(!target)return;
-  editItem(target.dataset.editType,target.dataset.editId);
+// 動態清單項目委派點擊與勾選事件（避免特殊字元 id 破壞 inline handler）
+$("mainApp").addEventListener("click",e=>{
+  const trigger=e.target.closest("[data-edit-id]");
+  if(!trigger)return;
+  const type=trigger.dataset.editType;
+  const id=trigger.dataset.editId;
+  if(type&&id!==undefined)editItem(type,id);
 });
-$("mainApp")?.addEventListener("change",e=>{
-  const check=e.target.closest("[data-toggle-task]");
-  if(!check)return;
-  toggleTask(check.dataset.toggleTask,check.checked);
+$("mainApp").addEventListener("change",e=>{
+  const chk=e.target.closest("[data-task-toggle-id]");
+  if(!chk)return;
+  toggleTask(chk.dataset.taskToggleId,chk.checked);
 });
-// ... existing code ... -->
-function setAccountSaveStatus(state,msg){
-  const el=$("accountSaveStatus");
-  if(!el)return;
-  el.className="account-save-status";
-  if(!state){
-    el.style.display="none";
-    el.textContent="";
-    return;
+
+// 點擊彈窗背景或按下 Esc 關閉視窗
+["editorModal","accountModal","weekModal"].forEach(id=>{
+  $(id)?.addEventListener("click",e=>{
+    if(e.target===$(id))closeModal(id);
+  });
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    closeModal("editorModal");
+    closeModal("accountModal");
+    closeModal("weekModal");
   }
-  el.classList.add(state);
-  el.textContent=msg;
-  el.style.display="block";
-}
+});
 
-function formatSaveError(e){
-  const code=String(e?.code||"");
-  if(!navigator.onLine||code==="unavailable")return "網路或雲端連線失敗";
-  if(code.includes("permission-denied")||code.includes("PERMISSION_DENIED"))return "沒有雲端寫入權限";
-  if(code==="resource-exhausted"||code==="invalid-argument")return "資料或圖片檔案過大";
-  return e?.message||"未知錯誤";
-}
+// 課表週次切換與設定視窗事件
+$("prevWeekBtn")?.addEventListener("click",()=>changeWeek(-1));
+$("nextWeekBtn")?.addEventListener("click",()=>changeWeek(1));
+$("thisWeekBtn")?.addEventListener("click",jumpThisWeek);
+$("weekLabelBtn")?.addEventListener("click",()=>{
+  const semKey=getSemesterStartKey();
+  const meta=getWeekMeta(selectedWeekKey);
+  $("semesterStartInput").value=semKey;
+  $("jumpWeekInput").value=meta.weekNum>=1?String(meta.weekNum):"1";
+  $("weekModal").classList.add("open");
+});
+$("saveSemesterStartBtn")?.addEventListener("click",()=>{
+  const raw=$("semesterStartInput").value;
+  if(!raw){toast("請選擇第 1 週起始日期");return;}
+  if(!data.settings)data.settings={...defaultData.settings};
+  data.settings.semesterStart=getWeekKey(raw);
+  closeModal("weekModal");
+  renderClasses();
+  saveData(true);
+  toast("已更新學期起始週");
+});
+$("jumpWeekBtn")?.addEventListener("click",()=>{
+  const num=parseInt($("jumpWeekInput").value,10);
+  if(!Number.isFinite(num)||num<1||num>52){toast("請輸入 1 到 52 之間的週次");return;}
+  const semKey=getSemesterStartKey();
+  selectedWeekKey=formatDateKey(addDays(semKey,(num-1)*7));
+  closeModal("weekModal");
+  renderClasses();
+});
+$("modalThisWeekBtn")?.addEventListener("click",()=>{
+  closeModal("weekModal");
+  jumpThisWeek();
+});
 
-// 右上角用戶名與頭像（點擊皆可開啟帳號視窗編輯）
-$("headerUserBtn").addEventListener("click",()=>{
+// 外觀與設定事件綁定
+["customBg","customSurface","customText","customAccent"].forEach(id=>{
+  $(id)?.addEventListener("input",e=>{
+    if(!data.settings)data.settings={...defaultData.settings};
+    const c=data.settings.custom||(data.settings.custom={});
+    const key={customBg:"bg",customSurface:"surface",customText:"text",customAccent:"accent"}[id];
+    c[key]=e.target.value;
+    applySettings(true);
+    saveData(false);
+  });
+});
+$("motionSelect")?.addEventListener("change",e=>{
+  if(!data.settings)data.settings={...defaultData.settings};
+  data.settings.motion=e.target.value;
+  applySettings(true);
+  saveData(true);
+});
+$("resetColors")?.addEventListener("click",()=>{
+  if(!data.settings)data.settings={...defaultData.settings};
+  data.settings.custom=null;
+  applySettings();
+  saveData(true);
+  toast("已重設為所選主題");
+});
+
+// 待辦分類按鈕（只保留「作業」「報告」「考試」；再點一次可取消篩選並顯示全部）
+document.querySelectorAll("[data-taskfilter]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const val=btn.dataset.taskfilter;
+    taskFilter=taskFilter===val?"":val;
+    renderTasks();
+  });
+});
+
+// 右上角個人帳號與頭像（先顯示檔名，按「儲存資料」才更新並回報真實儲存結果）
+$("accountBtn").addEventListener("click",()=>{
   $("nickname").value=data?.profile?.nickname||"";
   $("accountEmail").textContent=currentUser?.email||"";
+  const saveBtn=$("saveAccount");
+  if(saveBtn){
+    saveBtn.disabled=false;
+    saveBtn.textContent="儲存資料";
+  }
   resetPendingAvatar();
   setAccountSaveStatus(null,"");
-  const sb=$("saveAccount");
-  if(sb){sb.disabled=false;sb.textContent="儲存資料";}
   $("accountModal").classList.add("open");
 });
-// ... existing code ... -->
+
+$("avatarPickBtn")?.addEventListener("click",()=>$("avatarFile")?.click());
+
+$("avatarFile").addEventListener("change",e=>{
+  const f=e.target.files?.[0];
+  if(!f)return;
+  if(f.size>3*1024*1024){
+    toast("圖片請小於 3 MB");
+    setAccountSaveStatus("error","✕ 圖片檔案超過 3 MB，請選擇較小的圖片。");
+    e.target.value="";
+    return;
+  }
+  if(f.type&&!f.type.startsWith("image/")){
+    toast("請選擇圖片檔案");
+    setAccountSaveStatus("error","✕ 請選擇圖片格式的檔案。");
+    e.target.value="";
+    return;
+  }
+  const seq=++avatarSelectSeq;
+  pendingAvatarDataUrl=null;
+  avatarProcessingError="";
+  setAccountSaveStatus(null,"");
+  const nameEl=$("avatarFileName");
+  if(nameEl){
+    nameEl.textContent=f.name;
+    nameEl.classList.add("selected");
+    nameEl.title=f.name;
+  }
+  avatarProcessingPromise=new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onerror=()=>{
+      if(seq===avatarSelectSeq){
+        avatarProcessingError="讀取圖片失敗，請重新選擇圖片檔案。";
+        setAccountSaveStatus("error","✕ "+avatarProcessingError);
+        toast("讀取圖片失敗，請重新選擇");
+      }
+      resolve(null);
+    };
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>{
+        if(seq===avatarSelectSeq){
+          avatarProcessingError="無法解析此圖片檔案，請改用 JPG 或 PNG。";
+          setAccountSaveStatus("error","✕ "+avatarProcessingError);
+          toast("無法解析此圖片檔案");
+        }
+        resolve(null);
+      };
+      img.onload=()=>{
+        try{
+          const c=document.createElement("canvas");
+          // 壓縮頭像至適中尺寸，加快雲端寫入與載入速度
+          const scale=Math.min(1,192/Math.max(img.width,img.height));
+          c.width=Math.max(1,Math.round(img.width*scale));
+          c.height=Math.max(1,Math.round(img.height*scale));
+          const ctx=c.getContext("2d");
+          ctx.fillStyle="#ffffff";
+          ctx.fillRect(0,0,c.width,c.height);
+          ctx.drawImage(img,0,0,c.width,c.height);
+          const url=c.toDataURL("image/jpeg",.72);
+          if(seq===avatarSelectSeq){
+            pendingAvatarDataUrl=url;
+          }
+          resolve(url);
+        }catch(_){
+          if(seq===avatarSelectSeq){
+            avatarProcessingError="圖片壓縮處理失敗，請換一張圖片。";
+            setAccountSaveStatus("error","✕ "+avatarProcessingError);
+          }
+          resolve(null);
+        }
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+});
+
 $("saveAccount").addEventListener("click",async()=>{
   const saveBtn=$("saveAccount");
-  const seq=++accountSaveSeq;
+  if(!currentUser){
+    setAccountSaveStatus("error","✕ 儲存失敗：目前尚未登入帳號。");
+    toast("尚未登入帳號");
+    return;
+  }
   if(saveBtn){
     saveBtn.disabled=true;
     saveBtn.textContent="儲存中…";
   }
-  setAccountSaveStatus("saving","正在儲存個人資料，請稍候…");
+  setAccountSaveStatus("saving","正在儲存資料並同步至雲端…");
   try{
-    let avatarFailed=false;
-    const hadAvatarSelection=Boolean(avatarProcessingPromise);
     if(avatarProcessingPromise){
-      const processed=await avatarProcessingPromise;
-      if(!processed)avatarFailed=true;
+      await avatarProcessingPromise;
     }
-    if(seq!==accountSaveSeq)return;
-    if(hadAvatarSelection&&avatarFailed){
-      setAccountSaveStatus("error","✕ 儲存失敗：頭像圖片處理失敗，請重新選擇圖片後再試。");
-      toast("儲存失敗：頭像圖片無法處理");
+    if(avatarProcessingError){
+      setAccountSaveStatus("error",`✕ 儲存失敗：${avatarProcessingError}`);
+      toast("儲存失敗，請檢查圖片檔案");
       return;
     }
     if(!data.profile)data.profile={nickname:"",avatar:""};
@@ -1942,89 +2548,164 @@ $("saveAccount").addEventListener("click",async()=>{
     if(pendingAvatarDataUrl){
       data.profile.avatar=pendingAvatarDataUrl;
     }
-    renderHeaderUser();
+    renderAvatarBtn();
     const result=await saveData(true);
-    if(seq!==accountSaveSeq)return;
     if(result&&result.ok){
       resetPendingAvatar();
-      const backendLabel=storageBackend==="rtdb"?"Realtime Database":"Cloud Firestore";
-      setAccountSaveStatus("success",`✓ 儲存完成：${updatedAvatar?"用戶名與頭像":"個人資料"}已同步至 ${backendLabel}。`);
-      toast(updatedAvatar?"儲存完成，用戶名與頭像已更新":"儲存完成");
+      const label=updatedAvatar?"用戶名與頭像":"用戶名";
+      setAccountSaveStatus("success",`✓ 儲存完成！${label}已成功同步至雲端。`);
+      toast(updatedAvatar?"個人資料與頭像已儲存":"個人資料已儲存");
     }else{
-      const reason=formatSaveError(result?.error);
-      setAccountSaveStatus("error",`✕ 儲存失敗：${reason}（變更已先暫存於本機，請檢查網路或稍後重試）`);
-      toast("儲存失敗："+reason);
+      const reason=result?.message||"請檢查網路連線或雲端權限後再試。";
+      setAccountSaveStatus("error",`✕ 儲存失敗：${reason}（變更已暫存於本機）`);
+      toast("儲存失敗，已暫存於本機");
     }
   }catch(err){
-    if(seq!==accountSaveSeq)return;
     console.error("Save account failed:",err);
-    const reason=formatSaveError(err);
-    setAccountSaveStatus("error",`✕ 儲存失敗：${reason}（請稍後重試）`);
-    toast("儲存失敗："+reason);
+    const reason=describeSyncError(err);
+    setAccountSaveStatus("error",`✕ 儲存失敗：${reason}（變更已暫存於本機）`);
+    toast("儲存失敗，已暫存於本機");
   }finally{
-    if(seq===accountSaveSeq&&saveBtn){
+    if(saveBtn){
       saveBtn.disabled=false;
       saveBtn.textContent="儲存資料";
     }
   }
 });
-// ... existing code ... -->
-async function writeToCloud(uid,snapshot){
-  if(!navigator.onLine)throw {code:"unavailable",message:"目前處於離線狀態"};
-  const payload={...snapshot,updatedAt:Date.now()};
-  if(storageBackend==="rtdb"){
-    const rtdbTimeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Realtime Database 寫入逾時"}),4000));
-    await Promise.race([
-      rtdb.ref(`users/${uid}/planner/main`).set(payload),
-      rtdbTimeout
-    ]);
-    return;
+
+$("logoutBtn").addEventListener("click",()=>{
+  closeModal("accountModal");
+  auth.signOut();
+});
+
+// 雲端資料正規化與同步
+function toList(v){
+  if(Array.isArray(v))return v.filter(x=>x&&typeof x==="object");
+  if(v&&typeof v==="object"){
+    return Object.entries(v)
+      .filter(([,item])=>item&&typeof item==="object")
+      .map(([key,item])=>item.id?item:{...item,id:key});
   }
-  const docRef=db.collection("users").doc(uid).collection("planner").doc("main");
-  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Firestore 寫入逾時"}),3500));
+  return [];
+}
+function ensureUniqueIds(list,isEventOrTask=false){
+  const seen=new Set();
+  return list.map(item=>{
+    const copy={...item};
+    const cur=String(copy.id??"").trim();
+    if(!cur||seen.has(cur)){
+      copy.id=genId();
+    }else{
+      copy.id=cur;
+    }
+    seen.add(copy.id);
+    if(isEventOrTask&&copy.date){
+      copy.date=normalizeDateStr(copy.date);
+    }
+    return copy;
+  });
+}
+function normalizeRemote(remote){
+  const safe=remote&&typeof remote==="object"?remote:{};
+  const ts=safe.updatedAt&&typeof safe.updatedAt==="object"&&typeof safe.updatedAt.toMillis==="function"
+    ? safe.updatedAt.toMillis()
+    : Number(safe.updatedAt||0);
+  return {
+    ...cloneDefault(),
+    ...safe,
+    tasks:ensureUniqueIds(toList(safe.tasks),true),
+    classes:ensureUniqueIds(toList(safe.classes),false),
+    events:ensureUniqueIds(toList(safe.events),true),
+    profile:{...defaultData.profile,...(safe.profile||{})},
+    settings:{...defaultData.settings,...(safe.settings||{})},
+    updatedAt:ts
+  };
+}
+
+function withTimeout(promise,ms,code,message){
+  let timer=null;
+  const timeout=new Promise((_,rej)=>{
+    timer=setTimeout(()=>rej({code,message}),ms);
+  });
+  return Promise.race([promise,timeout]).finally(()=>clearTimeout(timer));
+}
+
+async function writeToCloud(uid,snapshot){
+  if(!navigator.onLine){
+    const err={code:"offline",message:"目前沒有網路連線"};
+    throw err;
+  }
+  const payload={...snapshot,updatedAt:Number(snapshot.updatedAt||Date.now())};
+  const tryFirestore=async()=>{
+    const docRef=db.collection("users").doc(uid).collection("planner").doc("main");
+    await withTimeout(docRef.set(payload),4500,"unavailable","Firestore 寫入逾時");
+    storageBackend="firestore";
+    savePreferredBackend(uid,"firestore");
+  };
+  const tryRtdb=async()=>{
+    await withTimeout(rtdb.ref(`users/${uid}/planner/main`).set(payload),4500,"unavailable","Realtime Database 寫入逾時");
+    storageBackend="rtdb";
+    savePreferredBackend(uid,"rtdb");
+  };
+  if(storageBackend==="rtdb"){
+    try{
+      await tryRtdb();
+      return "rtdb";
+    }catch(e){
+      const code=String(e?.code||"");
+      if(code==="unavailable"||code==="failed-precondition"||code==="not-found"||code==="permission-denied"||code==="PERMISSION_DENIED"){
+        await tryFirestore();
+        return "firestore";
+      }
+      throw e;
+    }
+  }
   try{
-    await Promise.race([
-      docRef.set({...payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),
-      timeout
-    ]);
+    await tryFirestore();
+    return "firestore";
   }catch(e){
     const code=String(e?.code||"");
-    if(code==="unavailable"||isPermanentBackendError(e)){
-      const rtdbTimeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Realtime Database 寫入逾時"}),4000));
-      await Promise.race([
-        rtdb.ref(`users/${uid}/planner/main`).set(payload),
-        rtdbTimeout
-      ]);
-      storageBackend="rtdb";
-      if(isPermanentBackendError(e))saveBackendPref(uid,"rtdb");
-      return;
+    if(code==="unavailable"||code==="failed-precondition"||code==="not-found"||code==="permission-denied"){
+      await tryRtdb();
+      return "rtdb";
     }
     throw e;
   }
 }
 
 async function flushSave(uid,snapshot,ver){
-  if(!currentUser||currentUser.uid!==uid)return {ok:false,error:new Error("尚未登入")};
+  if(!currentUser||currentUser.uid!==uid){
+    return {ok:false,code:"auth",message:"登入狀態已變更，請重新登入。"};
+  }
   pendingWrites++;
   try{
-    await writeToCloud(uid,snapshot);
+    const backend=await writeToCloud(uid,snapshot);
     if(ver===localVersion)setLocalDirty(uid,false);
     cloudReady=true;
     hideSyncError();
-    return {ok:true,backend:storageBackend};
+    return {ok:true,backend};
   }catch(e){
     console.error("Cloud save failed:",e);
     showSyncError(e);
-    return {ok:false,error:e};
+    return {ok:false,error:e,message:describeSyncError(e)};
   }finally{
     pendingWrites=Math.max(0,pendingWrites-1);
   }
 }
 
+function resolvePendingSaveWaiters(result){
+  const list=pendingSaveResolvers.splice(0);
+  list.forEach(fn=>fn(result));
+}
+
 function saveData(immediate=false){
-  if(!currentUser)return Promise.resolve({ok:false,error:new Error("尚未登入")});
+  if(!currentUser){
+    return Promise.resolve({ok:false,code:"auth",message:"尚未登入帳號。"});
+  }
   localVersion++;
-  data.updatedAt=Date.now();
+  // 保證單調遞增的時間戳，避免不同裝置時鐘誤差覆蓋最新修改
+  const nextTs=Math.max(Date.now(),Number(data.updatedAt||0)+1);
+  data.updatedAt=nextTs;
   const ver=localVersion;
   const uid=currentUser.uid;
   const snapshot=JSON.parse(JSON.stringify(data));
@@ -2033,56 +2714,210 @@ function saveData(immediate=false){
 
   clearTimeout(saveTimer);
   if(immediate){
-    return flushSave(uid,snapshot,ver);
+    const p=flushSave(uid,snapshot,ver);
+    p.then(resolvePendingSaveWaiters);
+    return p;
   }
-  saveTimer=setTimeout(()=>flushSave(uid,snapshot,ver),200);
-  return Promise.resolve({ok:true,queued:true});
+  return new Promise(resolve=>{
+    pendingSaveResolvers.push(resolve);
+    saveTimer=setTimeout(()=>{
+      flushSave(uid,snapshot,ver).then(resolvePendingSaveWaiters);
+    },250);
+  });
 }
-// ... existing code ... -->
-  const onVal=async s=>{
-    if(!currentUser||currentUser.uid!==uid||storageBackend!=="rtdb")return;
-    clearTimeout(syncFallbackTimer);
-// ... existing code ... -->
-// 直接以 onSnapshot 監聽伺服器與快取變更，省去 get() -> onSnapshot() 雙重往返
-function startSync(user,forceFirestore=false){
-  cleanupSyncListeners();
+
+function clearInitTimers(){
+  if(initTimeoutTimer){
+    clearTimeout(initTimeoutTimer);
+    initTimeoutTimer=null;
+  }
+}
+
+function handleRemotePayload(uid,remoteRaw,startLocalVer,isFirstEvent,exists){
+  if(!currentUser||currentUser.uid!==uid)return;
+  const localChanged=localVersion>startLocalVer||isLocalDirty(uid);
+  if(isFirstEvent){
+    if(exists&&!localChanged){
+      const remote=normalizeRemote(remoteRaw);
+      const localTs=Number(data.updatedAt||0);
+      if(!remote.updatedAt||!localTs||remote.updatedAt>=localTs){
+        data=remote;
+      }else{
+        // 本機快取時間戳較新，維持本機並補推上雲端
+        saveData(true);
+      }
+      const migrated=migrateLegacyClasses();
+      writeLocalCache(uid,data);
+      if(!migrated)setLocalDirty(uid,false);
+      else saveData(true);
+    }else if(!exists||localChanged){
+      migrateLegacyClasses();
+      saveData(true);
+    }
+    cloudReady=true;
+    hideSyncError();
+    applySettings();
+    renderAll();
+    return;
+  }
+  if(!exists||pendingWrites>0||isLocalDirty(uid))return;
+  const remote=normalizeRemote(remoteRaw);
+  if(remote.updatedAt&&data.updatedAt&&remote.updatedAt<=data.updatedAt)return;
+  data=remote;
+  migrateLegacyClasses();
+  writeLocalCache(uid,data);
+  cloudReady=true;
+  hideSyncError();
+  applySettings();
+  renderAll();
+}
+
+function attachRtdbListener(uid,startLocalVer,allowFallback=true){
+  if(typeof unsubscribe==="function"){unsubscribe();unsubscribe=null;}
+  clearInitTimers();
+  storageBackend="rtdb";
+  let gotFirst=false;
+  const rtdbRef=rtdb.ref(`users/${uid}/planner/main`);
+  if(navigator.onLine){
+    initTimeoutTimer=setTimeout(()=>{
+      if(!gotFirst&&currentUser&&currentUser.uid===uid){
+        if(allowFallback){
+          attachFirestoreListener(uid,startLocalVer,false);
+        }else{
+          showSyncError({code:"unavailable",message:"Realtime Database 連線逾時"});
+        }
+      }
+    },4500);
+  }
+  const onVal=s=>{
+    if(!currentUser||currentUser.uid!==uid)return;
+    clearInitTimers();
+    const first=!gotFirst;
+    gotFirst=true;
+    savePreferredBackend(uid,"rtdb");
+    handleRemotePayload(uid,s.exists()?s.val():null,startLocalVer,first,s.exists());
+  };
+  const onErr=err=>{
+    clearInitTimers();
+    if(!gotFirst&&allowFallback&&navigator.onLine){
+      attachFirestoreListener(uid,startLocalVer,false);
+      return;
+    }
+    console.error("RTDB listener error:",err);
+    showSyncError(err);
+  };
+  rtdbRef.on("value",onVal,onErr);
+  unsubscribe=()=>rtdbRef.off("value",onVal);
+}
+
+function attachFirestoreListener(uid,startLocalVer,allowFallback=true){
+  if(typeof unsubscribe==="function"){unsubscribe();unsubscribe=null;}
+  clearInitTimers();
+  storageBackend="firestore";
+  let gotFirst=false;
+  const docRef=db.collection("users").doc(uid).collection("planner").doc("main");
+  if(navigator.onLine){
+    initTimeoutTimer=setTimeout(()=>{
+      if(!gotFirst&&currentUser&&currentUser.uid===uid){
+        if(allowFallback){
+          attachRtdbListener(uid,startLocalVer,false);
+        }else{
+          showSyncError({code:"unavailable",message:"Firestore 連線逾時"});
+        }
+      }
+    },4500);
+  }
+  unsubscribe=docRef.onSnapshot(s=>{
+    if(!currentUser||currentUser.uid!==uid)return;
+    if(s.metadata&&s.metadata.hasPendingWrites)return;
+    // 若本地暫無快取但尚未連上伺服器，不要直接判定雲端無資料以免覆蓋
+    if(!s.exists&&s.metadata&&s.metadata.fromCache&&navigator.onLine)return;
+    clearInitTimers();
+    const first=!gotFirst;
+    gotFirst=true;
+    if(!s.metadata||!s.metadata.fromCache){
+      savePreferredBackend(uid,"firestore");
+    }
+    handleRemotePayload(uid,s.exists?s.data():null,startLocalVer,first,s.exists);
+  },err=>{
+    clearInitTimers();
+    const code=String(err?.code||"");
+    if(!gotFirst&&allowFallback&&navigator.onLine&&(code==="unavailable"||code==="failed-precondition"||code==="not-found"||code==="permission-denied")){
+      attachRtdbListener(uid,startLocalVer,false);
+      return;
+    }
+    console.error("Firestore listener error:",err);
+    showSyncError(err);
+  });
+}
+
+function startSync(user){
+  if(typeof unsubscribe==="function"){unsubscribe();unsubscribe=null;}
+  clearInitTimers();
   currentUser=user;
   cloudReady=false;
   const uid=user.uid;
   const cached=readLocalCache(uid);
-  const sameUser=lastSyncUid===uid;
-  // 若同帳號仍有尚未寫入雲端的本機異動，保留記憶體中最新資料，避免被舊快取覆蓋
-  if(sameUser&&(pendingWrites>0||isLocalDirty(uid))){
-    // 保留目前記憶體資料
-  }else if(cached&&(!sameUser||Number(cached.updatedAt||0)>=Number(data.updatedAt||0))){
-    data=normalizeRemote(cached);
-  }else if(!sameUser){
-    data=cloneDefault();
-  }
-  lastSyncUid=uid;
+  data=cached?normalizeRemote(cached):cloneDefault();
+  migrateLegacyClasses();
+  // 先立即套用本機快取並渲染畫面，達到零等待開啟體驗
+  applySettings();
+  renderAll();
 
-  // 無論雲端是否連線成功，先立即套用本機設定並渲染畫面
-// ... existing code ... -->
-  const unsub=docRef.onSnapshot({includeMetadataChanges:true},async s=>{
-    if(!currentUser||currentUser.uid!==uid||fellBack||storageBackend!=="firestore")return;
-    const fromCache=Boolean(s.metadata&&s.metadata.fromCache);
-// ... existing code ... -->
+  const startLocalVer=localVersion;
+  const preferred=readPreferredBackend(uid);
+  // 記憶上次成功連線的後端，並直接掛載單一即時監聽省去多餘往返查詢
+  if(preferred==="rtdb"){
+    attachRtdbListener(uid,startLocalVer,true);
   }else{
-    cleanupSyncListeners();
+    attachFirestoreListener(uid,startLocalVer,true);
+  }
+}
+
+$("retrySyncBtn").onclick=()=>{
+  if(currentUser){
+    toast("正在重新連線…");
+    startSync(currentUser);
+  }
+};
+
+$("loginBtn").onclick=()=>auth.signInWithEmailAndPassword($("authEmail").value.trim(),$("authPassword").value).catch(e=>$("authMessage").textContent=authError(e));
+$("registerBtn").onclick=()=>auth.createUserWithEmailAndPassword($("authEmail").value.trim(),$("authPassword").value).catch(e=>$("authMessage").textContent=authError(e));
+function authError(e){
+  return ({
+    "auth/invalid-email":"電子郵件格式不正確。",
+    "auth/user-not-found":"找不到此帳號。",
+    "auth/wrong-password":"密碼不正確。",
+    "auth/email-already-in-use":"這個電子郵件已註冊。",
+    "auth/weak-password":"密碼至少需要 6 個字元。",
+    "auth/invalid-credential":"帳號或密碼不正確。"
+  }[e.code]||e.message);
+}
+
+updateHeaderDate();
+window.addEventListener("pageshow",()=>{updateHeaderDate();if(currentUser)renderNav();});
+auth.onAuthStateChanged(user=>{
+  if(user){
+    $("authScreen").style.display="none";
+    $("mainApp").style.display="block";
+    renderNav();
+    updateHeaderDate();
+    startSync(user);
+  }else{
+    if(typeof unsubscribe==="function")unsubscribe();
+    unsubscribe=null;
+    clearInitTimers();
     currentUser=null;
-    lastSyncUid=null;
     cloudReady=false;
     data=cloneDefault();
-    renderHeaderUser();
+    renderAvatarBtn();
     hideSyncError();
     $("mainApp").style.display="none";
     $("authScreen").style.display="block";
   }
 });
-window.addEventListener("online",()=>{
-  toast("網路已連線");
-  if(currentUser)startSync(currentUser);
-});
+window.addEventListener("online",()=>{toast("網路已連線");if(currentUser)startSync(currentUser);});
+window.addEventListener("offline",()=>{showSyncError({code:"offline",message:"目前沒有網路連線"});});
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(console.warn));
 </script>
 </body>
