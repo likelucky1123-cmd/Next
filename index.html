@@ -491,7 +491,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   background:var(--accent);
 }
 
-/* 待辦分組提示 */
+/* 待辦與行程分組提示與分隔線 */
 .task-filter-summary{
   padding:2px 0 10px;
   border-bottom:1px solid var(--line);
@@ -506,6 +506,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   font-weight:600;
   color:var(--muted);
   letter-spacing:.04em;
+}
+.task-group-divider-first{
+  margin-top:2px;
+}
+.task-filter-summary + .task-group-divider-first{
+  margin-top:10px;
 }
 .task-group-divider::after{
   content:"";
@@ -1469,6 +1475,22 @@ function genId(){
 function isTaskDone(v){
   return v===true||v==="true"||v===1||v==="1";
 }
+function isEventEnded(e){
+  if(!e)return false;
+  const ds=normalizeDateStr(e.date);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(ds))return false;
+  const now=new Date();
+  const todayStr=formatDateKey(now);
+  if(ds<todayStr)return true;
+  if(ds>todayStr)return false;
+  // 同一天：有設定時間時比對目前時刻；未設定時間則當天視為尚未結束
+  const timeStr=String(e.time||"").trim();
+  const m=timeStr.match(/^(\d{1,2}):(\d{2})/);
+  if(!m)return false;
+  const eventMinutes=Number(m[1])*60+Number(m[2]);
+  const nowMinutes=now.getHours()*60+now.getMinutes();
+  return eventMinutes<nowMinutes;
+}
 
 /* =========================================
    日期與學期週次工具函式（使用本機時區避免跨日誤差）
@@ -1889,14 +1911,7 @@ function renderHome(){
     })
     .sort((a,b)=>normalizeDateStr(a.date).localeCompare(normalizeDateStr(b.date))||String(a.time||"").localeCompare(String(b.time||"")))
     .slice(0,4);
-  $("homeEvents").innerHTML=upcoming.map(e=>`
-    <div class="item">
-      <div class="item-main" data-edit-type="event" data-edit-id="${esc(e.id)}">
-        <div class="item-title">${esc(e.title||"（未命名行程）")}</div>
-        <div class="item-meta">${esc([dateText(e.date),e.time||""].filter(Boolean).join(" "))}</div>
-      </div>
-      <button class="icon-btn" type="button" data-edit-type="event" data-edit-id="${esc(e.id)}" aria-label="編輯">···</button>
-    </div>`).join("")||'<div class="empty">目前沒有近期行程。</div>';
+  $("homeEvents").innerHTML=upcoming.map(e=>eventRow(e,true)).join("")||'<div class="empty">目前沒有近期行程。</div>';
   renderCalendar("homeCalendar",false);
 }
 
@@ -1916,6 +1931,25 @@ function taskRow(t){
       ${meta?`<div class="item-meta">${esc(meta)}</div>`:""}
     </div>
     <button class="icon-btn" type="button" data-edit-type="task" data-edit-id="${esc(id)}" aria-label="編輯">···</button>
+  </div>`;
+}
+
+function eventRow(e,compact=false){
+  const ended=isEventEnded(e);
+  const id=String(e.id||"");
+  const meta=compact
+    ? [dateText(e.date),e.time||""].filter(Boolean).join(" ")
+    : [dateText(e.date),e.time||"",e.place||""].filter(Boolean).join(" ");
+  return `<div class="item ${ended?"done":""}">
+    <div class="item-main" data-edit-type="event" data-edit-id="${esc(id)}">
+      <div class="item-title-row">
+        <div class="item-title">${esc(e.title||"（未命名行程）")}</div>
+        ${ended?'<span class="done-badge">✓ 已結束</span>':""}
+      </div>
+      ${meta?`<div class="item-meta">${esc(meta)}</div>`:""}
+      ${!compact&&e.note?`<div class="item-meta">${esc(e.note)}</div>`:""}
+    </div>
+    <button class="icon-btn" type="button" data-edit-type="event" data-edit-id="${esc(id)}" aria-label="編輯">···</button>
   </div>`;
 }
 
@@ -1960,12 +1994,15 @@ function renderTasks(){
   if(a.length===0){
     const emptyText=taskFilter?`目前沒有「${esc(taskFilter)}」事項。`:"這裡還沒有事項。";
     listHtml=`<div class="empty">${emptyText}</div>`;
-  }else if(openItems.length>0&&doneItems.length>0){
-    listHtml=openItems.map(taskRow).join("")+
-      `<div class="task-group-divider">已完成（${doneItems.length}）</div>`+
-      doneItems.map(taskRow).join("");
   }else{
-    listHtml=a.map(taskRow).join("");
+    const parts=[];
+    if(openItems.length>0){
+      parts.push(`<div class="task-group-divider task-group-divider-first">未完成（${openItems.length}）</div>`+openItems.map(taskRow).join(""));
+    }
+    if(doneItems.length>0){
+      parts.push(`<div class="task-group-divider${openItems.length===0?" task-group-divider-first":""}">已完成（${doneItems.length}）</div>`+doneItems.map(taskRow).join(""));
+    }
+    listHtml=parts.join("");
   }
   $("taskList").innerHTML=filterInfo+listHtml;
 }
@@ -2026,7 +2063,7 @@ function renderClasses(){
 }
 
 function renderEvents(){
-  const a=[...getListByType("event")].sort((x,y)=>{
+  const compareAsc=(x,y)=>{
     const dx=normalizeDateStr(x.date);
     const dy=normalizeDateStr(y.date);
     if(dx&&dy){
@@ -2038,16 +2075,22 @@ function renderEvents(){
       return 1;
     }
     return String(x.time||"").localeCompare(String(y.time||""));
-  });
-  $("eventList").innerHTML=a.map(e=>`
-    <div class="item">
-      <div class="item-main" data-edit-type="event" data-edit-id="${esc(e.id)}">
-        <div class="item-title">${esc(e.title||"（未命名行程）")}</div>
-        <div class="item-meta">${esc([dateText(e.date),e.time||"",e.place||""].filter(Boolean).join(" "))}</div>
-        ${e.note?`<div class="item-meta">${esc(e.note)}</div>`:""}
-      </div>
-      <button class="icon-btn" type="button" data-edit-type="event" data-edit-id="${esc(e.id)}" aria-label="編輯">···</button>
-    </div>`).join("")||'<div class="empty">還沒有安排任何行程。</div>';
+  };
+  const all=getListByType("event");
+  const upcomingEvents=all.filter(e=>!isEventEnded(e)).sort(compareAsc);
+  const endedEvents=all.filter(e=>isEventEnded(e)).sort((x,y)=>compareAsc(y,x));
+  if(all.length===0){
+    $("eventList").innerHTML='<div class="empty">還沒有安排任何行程。</div>';
+    return;
+  }
+  const parts=[];
+  if(upcomingEvents.length>0){
+    parts.push(`<div class="task-group-divider task-group-divider-first">即將到來（${upcomingEvents.length}）</div>`+upcomingEvents.map(e=>eventRow(e,false)).join(""));
+  }
+  if(endedEvents.length>0){
+    parts.push(`<div class="task-group-divider${upcomingEvents.length===0?" task-group-divider-first":""}">已結束（${endedEvents.length}）</div>`+endedEvents.map(e=>eventRow(e,false)).join(""));
+  }
+  $("eventList").innerHTML=parts.join("");
 }
 
 function renderCalendar(target,full){
@@ -2092,13 +2135,14 @@ function renderSelectedDay(){
     .filter(e=>normalizeDateStr(e.date)===selectedDate)
     .sort((x,y)=>String(x.time||"").localeCompare(String(y.time||"")));
   const row=(type,item,meta)=>{
-    const done=type==="task"&&isTaskDone(item.done);
+    const done=type==="task"?isTaskDone(item.done):isEventEnded(item);
+    const badge=type==="task"?"✓ 已完成":"✓ 已結束";
     const fallbackTitle=type==="task"?"（未命名待辦）":"（未命名行程）";
     return `<div class="item ${done?"done":""}">
       <div class="item-main" data-edit-type="${type}" data-edit-id="${esc(item.id)}">
         <div class="item-title-row">
           <div class="item-title">${esc(item.title||fallbackTitle)}</div>
-          ${done?'<span class="done-badge">✓ 已完成</span>':""}
+          ${done?`<span class="done-badge">${badge}</span>`:""}
         </div>
         <div class="item-meta">${esc(meta||"")}</div>
       </div>
