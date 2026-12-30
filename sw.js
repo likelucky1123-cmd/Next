@@ -1,12 +1,12 @@
 // 更新快取版本號，確保瀏覽器會自動套用最新版介面與圖標
 const CACHE = "moonlight-v2.0.8-icon";
 
-// 需要預先快取的核心檔案（請確保 IMG_9402.jpeg 位於同層資料夾）
+// 需要預先快取的核心檔案（請確保 IMG_9851.jpeg 位於同層資料夾）
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./IMG_9402.jpeg"
+  "./IMG_9851.jpeg"
 ];
 
 // 安裝階段：寫入核心檔案快取並立即啟用新版 Service Worker
